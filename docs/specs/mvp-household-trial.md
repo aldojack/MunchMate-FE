@@ -1,6 +1,6 @@
 # MVP household trial
 
-Status: draft for review (2026-12-28)
+Status: agreed (2026-12-28). Work is split into [tickets](mvp-household-trial-tickets.md).
 
 MunchMate replaces one household's weekly routine of picking meals from cookbooks, websites, and Google Drive, then shopping from a list in Samsung Notes. This spec covers what must exist before a two-week trial starts and what is added while it runs.
 
@@ -8,16 +8,14 @@ MunchMate replaces one household's weekly routine of picking meals from cookbook
 
 Terms in this spec are defined in [CONTEXT.md](../../CONTEXT.md). The backend choice is explained in [ADR 0001](../adr/0001-supabase-replaces-spring-boot-backend.md).
 
-## Points to confirm
+## Details agreed at review
 
-These were not decided in the planning interview. Each has a proposed answer, used in the rest of the spec.
-
-| # | Question | Proposed answer |
+| # | Question | Answer |
 |---|---|---|
 | Q1 | How long does the notice about a changed ticked item stay on the other member's home page? | Until dismissed, or 24 hours |
 | Q2 | Does the notice also appear when a ticked item disappears because its meal was removed? | Yes |
 | Q3 | Is the shopping list a page or the current slide-out drawer? | A full page designed for a phone; the existing button opens it |
-| Q4 | What happens to plans currently saved in the browser? | They are not migrated |
+| Q4 | What happens to plans currently saved in the browser? | They are not migrated; the new planner starts empty |
 | Q5 | Can someone type a manual item that is not in the ingredient catalogue, such as birthday candles? | Yes; it does not become a recipe ingredient |
 
 ## Scope
@@ -29,7 +27,7 @@ These were not decided in the planning interview. Each has a proposed answer, us
 | Import of the 17 existing recipes | "Did you mean…?" ingredient prompts |
 | Adding, editing, and deleting recipes | Browsing past weeks |
 | Current and next week's plans | |
-| Shared live shopping list with ticks and change notices | |
+| Shared live shopping list with ticks and change notices | Moving a household's ingredient into the global catalogue |
 | Nightly backup | |
 
 Marking a meal Cooked or Skipped must be ready by the end of week one. Past plans and lists are saved from day one, even though the page for browsing them comes later.
