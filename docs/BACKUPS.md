@@ -41,7 +41,7 @@ To get the address, open the project in the Supabase dashboard, select **Connect
 postgresql://postgres.<project ref>:[YOUR-PASSWORD]@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
 ```
 
-Replace `[YOUR-PASSWORD]`, including the brackets, with the database password. If the password contains symbols, they must be percent-encoded (`@` becomes `%40`). Resetting it to a long one with only letters and numbers avoids this.
+Replace `[YOUR-PASSWORD]`, including the brackets, with the database password. **Use a password with only letters and numbers.** Symbols such as `#`, `/`, `?`, `%` and `@` break the address. If yours has any, reset it under **Database Settings**; the app does not use this password.
 
 The direct connection does not work here. It only has an IPv6 address, and GitHub's runners only support IPv4.
 
@@ -61,6 +61,7 @@ GitHub opens an issue called "Nightly backup failed" in this repository, assigne
 
 - **The Supabase project is paused.** [Restart it](#restart-a-paused-project).
 - **The database password was changed.** Update `SUPABASE_DB_URL`.
+- **The log says "failed to parse connection string".** The password in `SUPABASE_DB_URL` contains a symbol. Reset it to one with only letters and numbers.
 - **The deploy key was removed.** Repeat steps 1 and 2 of the setup.
 
 Once it is fixed, run the workflow by hand and close the issue.
