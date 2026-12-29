@@ -36,13 +36,13 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 - [x] GitHub runs the Vitest and database tests on every pull request into `develop`, alongside the existing lint and build checks.
 - [x] Only the public key is in the frontend, and environment files with real values are ignored by Git.
 
-#### [ ] 2. Back up the database every night
+#### [x] 2. Back up the database every night
 
 **Needs:** 1
 
-- [ ] A nightly job saves a full export, including accounts, to the private repository and keeps 30 days.
-- [ ] A failed backup sends the app owner a notification.
-- [ ] The steps to restore a backup, and to restart a paused project, are written down.
+- [x] A nightly job saves a full export, including accounts, to the private repository and keeps 30 days.
+- [x] A failed backup sends the app owner a notification.
+- [x] The steps to restore a backup, and to restart a paused project, are written down.
 
 ### Accounts and households
 
