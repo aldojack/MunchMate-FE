@@ -1,0 +1,127 @@
+# Exports the hosted database to the private Munchmate-backups repository.
+# Setup, restoring, and what to do when it fails: docs/BACKUPS.md
+#
+# This repository is public, so these logs are too. Never print exported data.
+
+name: Nightly backup
+
+on:
+  schedule:
+    - cron: "23 2 * * *" # 02:23 UTC, away from the busy start of the hour
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly-backup
+
+env:
+  BACKUP_REPOSITORY: git@github.com:aldojack/Munchmate-backups.git
+
+jobs:
+  backup:
+    name: Back up database
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: 'npm'
+    - name: Install dependencies
+      run: npm ci
+
+    # GitHub's runners only have IPv4 and Supabase's direct connection only has
+    # IPv6, so this must be the session pooler. Port 6543 cannot run an export.
+    - name: Check the secrets
+      env:
+        SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        BACKUP_DEPLOY_KEY: ${{ secrets.BACKUP_DEPLOY_KEY }}
+      run: |
+        if [[ ! "$SUPABASE_DB_URL" =~ ^postgres(ql)?://postgres\.[a-z0-9]+:[^@]+@[a-z0-9.-]+\.pooler\.supabase\.com:5432/postgres$ ]]; then
+          echo "::error::SUPABASE_DB_URL is missing or is not a session pooler address. See docs/BACKUPS.md"
+          exit 1
+        fi
+        if [[ "$SUPABASE_DB_URL" == *"[YOUR-PASSWORD]"* ]]; then
+          echo "::error::SUPABASE_DB_URL still contains [YOUR-PASSWORD]. See docs/BACKUPS.md"
+          exit 1
+        fi
+        if [[ -z "$BACKUP_DEPLOY_KEY" ]]; then
+          echo "::error::BACKUP_DEPLOY_KEY is missing. See docs/BACKUPS.md"
+          exit 1
+        fi
+
+    - name: Export the database
+      env:
+        SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      run: |
+        # GitHub hides the whole address in logs; hide the password by itself too
+        password="${SUPABASE_DB_URL#*://*:}"
+        echo "::add-mask::${password%@*}"
+
+        export_dir="$RUNNER_TEMP/export"
+        mkdir "$export_dir"
+        dump() { npx supabase db dump --remote="$SUPABASE_DB_URL" "$@"; }
+
+        dump --file "$export_dir/roles.sql" --role-only
+        dump --file "$export_dir/schema.sql"
+        # Includes accounts. The two excluded tables are managed by Supabase.
+        dump --file "$export_dir/data.sql" --data-only --use-copy \
+          --exclude storage.buckets_vectors --exclude storage.vector_indexes
+        # Which migrations have been applied, so db push works after a restore
+        dump --file "$export_dir/history-schema.sql" --schema supabase_migrations
+        dump --file "$export_dir/history-data.sql" --schema supabase_migrations \
+          --data-only --use-copy
+
+    - name: Save to the private repository
+      env:
+        BACKUP_DEPLOY_KEY: ${{ secrets.BACKUP_DEPLOY_KEY }}
+      run: |
+        umask 077
+        key="$RUNNER_TEMP/backup_key"
+        hosts="$RUNNER_TEMP/known_hosts"
+        # Copying the key from Windows can add carriage returns, which ssh rejects
+        printf '%s\n' "$BACKUP_DEPLOY_KEY" | tr -d '\r' > "$key"
+        curl --fail --silent --show-error https://api.github.com/meta \
+          | jq -r '.ssh_keys[] | "github.com \(.)"' > "$hosts"
+        export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts"
+
+        node scripts/backup/main.ts "$RUNNER_TEMP/export" "$BACKUP_REPOSITORY"
+
+  # Separate from the job above so that it also reports a timeout
+  notify:
+    name: Report failure
+    needs: backup
+    if: ${{ always() && needs.backup.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+    # Assigning the issue makes GitHub notify the app owner
+    - name: Open or update an issue
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        OWNER: ${{ github.repository_owner }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        title="Nightly backup failed"
+        body="@$OWNER the database was not backed up: $RUN_URL
+
+        What to check: https://github.com/$GH_REPO/blob/develop/docs/BACKUPS.md#when-a-backup-fails. Close this issue once a backup succeeds."
+
+        issue=$(gh issue list --state open --author "app/github-actions" --json number,title \
+          --jq "map(select(.title == \"$title\"))[0].number // empty")
+        if [[ -n "$issue" ]]; then
+          gh issue comment "$issue" --body "$body"
+        else
+          gh issue create --title "$title" --body "$body" --assignee "$OWNER"
+        fi

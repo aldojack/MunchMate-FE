@@ -75,6 +75,18 @@ Database changes are always migration files in `supabase/migrations`:
 
 After pulling someone else's migration, run `npx supabase migration up` to apply it and keep your data.
 
+Merging a migration does not change the hosted project. Once it is merged into `develop`, pull `develop` and apply it with:
+
+```bash
+npx supabase db push --remote
+```
+
+This needs a one-off `npx supabase login` and `npx supabase link` in the folder you run it from. Add `--dry-run` to see what would be applied first.
+
+## Backups
+
+The hosted database is backed up every night. See [Backups](./docs/BACKUPS.md) for setup, restoring a backup, and restarting a paused project.
+
 ## Available scripts
 
 - `npm run dev` - start the Vite development server
