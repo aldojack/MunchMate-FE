@@ -49,6 +49,16 @@ This document captures the main conventions for frontend development in the Munc
 - Use explicit type-only imports for types, such as `import type { DayPlanner } from "../types"`.
 - Keep lint fixes local to the relevant file and avoid disabling rules globally.
 
+## Database
+
+- Make every database change in a migration file under `supabase/migrations`, never only in the Supabase dashboard.
+- Never edit a migration that has been merged; add a new one.
+- Turn on row-level security for every table. A database test fails if one is missed.
+- New tables and functions cannot be reached from the app until a migration grants access, for example `grant select on public.example to authenticated`.
+- Add database tests in `supabase/tests/database`, named `*.test.sql`. Wrap each file in `begin` and `rollback` so it leaves nothing behind.
+- For any table holding household data, test that another household cannot read or change it.
+- Import the client from `@/config/supabase`; do not create another one.
+
 ## Git workflow
 
 - Keep commits small and focused.
