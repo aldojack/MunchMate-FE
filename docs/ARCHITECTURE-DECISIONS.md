@@ -49,6 +49,8 @@ This document captures 23 architectural decisions made during the grilling sessi
 
 **Future requirement:** Persistence of checked items is a separate design decision, not part of the initial architecture.
 
+**Superseded (2026-12-28):** Checked items are now saved and shared by the household. See the [MVP spec](specs/mvp-household-trial.md).
+
 ---
 
 ## Types & Constants
