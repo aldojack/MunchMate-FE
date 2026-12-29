@@ -5,6 +5,7 @@ These tickets build the [MVP household trial spec](mvp-household-trial.md). Code
 Every ticket is done only when:
 
 - its checks below pass, along with lint, build, and all existing tests
+- it includes new automated tests for the behaviour it adds: Vitest for frontend logic and forms, database tests for rules enforced in the database
 - any new table has row-level security, with a test that another household cannot read or change its data
 - database changes are saved as migration files, not made only in the Supabase dashboard
 
@@ -32,6 +33,7 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 
 - [ ] A new developer can start the app and a local database by following the README.
 - [ ] A sample database test runs with one command.
+- [ ] GitHub runs the Vitest and database tests on every pull request into `develop`, alongside the existing lint and build checks.
 - [ ] Only the public key is in the frontend, and environment files with real values are ignored by Git.
 
 #### [ ] 2. Back up the database every night
