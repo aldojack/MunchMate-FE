@@ -13,19 +13,67 @@ MunchMate FE is the frontend for a meal planning application built with React, T
 
 ## Getting started
 
+You need:
+
+- [Node.js](https://nodejs.org) 24
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), which must be running because the local database runs in it
+
 1. Install dependencies:
 
 ```bash
 npm install
 ```
 
-2. Start the development server:
+2. Start the local Supabase (database, sign-in, and a test inbox). The first run downloads several images, so it takes a few minutes:
+
+```bash
+npm run db:start
+```
+
+3. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-3. Open the app in your browser at the address shown by Vite.
+4. Open the app in your browser at the address shown by Vite.
+
+5. Check that everything works:
+
+```bash
+npm test
+npm run test:db
+```
+
+Run `npm run db:stop` when you finish. Your local data is kept.
+
+Recipes still come from the old backend until they move to Supabase, so they do not load without it.
+
+### Environment files
+
+No setup is needed for local development. `.env.development` is committed and points at the local Supabase, using the same public key every local Supabase has.
+
+| File | Used by | In Git |
+|---|---|---|
+| `.env.development` | `npm run dev` | Yes, local values only |
+| `.env.development.local` | `npm run dev`, to override the file above | No |
+| `.env.local` | `npm run build`, for the hosted project | No |
+
+To build against the hosted project, copy `.env.example` to `.env.local` and fill in the values from the Supabase dashboard.
+
+Everything in a `VITE_` variable ends up in the browser. Only ever use the publishable key (`sb_publishable_…`), never the secret key.
+
+## Local database
+
+`npm run db:start` prints the local addresses. The most useful are Studio at <http://127.0.0.1:54323>, for browsing data, and the test inbox at <http://127.0.0.1:54324>, which catches every email the app sends locally.
+
+Database changes are always migration files in `supabase/migrations`:
+
+1. Create one with `npx supabase migration new <name>` and write the SQL.
+2. Run `npm run db:reset` to rebuild the local database from every migration. This deletes your local data.
+3. Add tests in `supabase/tests/database` and run `npm run test:db`.
+
+After pulling someone else's migration, run `npx supabase migration up` to apply it and keep your data.
 
 ## Available scripts
 
@@ -33,7 +81,10 @@ npm run dev
 - `npm run build` - compile TypeScript and build the production bundle
 - `npm run preview` - locally preview the production build
 - `npm run lint` - run ESLint on the repository
-- `npm run jsonServer` - optional local JSON server (requires `src/data/db.json`)
+- `npm test` - run the Vitest tests once
+- `npm run test:db` - run the database tests against the local database
+- `npm run db:start` / `npm run db:stop` - start or stop the local Supabase
+- `npm run db:reset` - rebuild the local database from the migrations, deleting local data
 
 ## Project structure
 
@@ -43,15 +94,18 @@ npm run dev
 - `src/context` - shared React context providers and hooks
 - `src/components` - reusable shared UI components
 - `src/utils` - helper utilities and local storage helpers
+- `src/config` - API addresses and the Supabase client
+- `supabase` - local Supabase settings, migrations, and database tests
 
 ## Key technologies
 
-- React 18
+- React 19
 - TypeScript
 - Vite
 - Tailwind CSS
 - MUI
 - React Router
+- Supabase
 - ESLint with TypeScript rules
 
 ## Conventions

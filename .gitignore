@@ -18,7 +18,12 @@ dist-ssr
 .idea
 .agents/*
 skills-lock.json
-.env
+
+# Environment files stay out of Git, except these two, which hold no real values
+.env*
+!.env.example
+!.env.development
+
 .DS_Store
 *.suo
 *.ntvs*
