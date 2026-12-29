@@ -1,1 +1,1 @@
-{"root":["./vite.config.ts"],"version":"5.9.3"}
+{"root":["./vite.config.ts","./scripts/backup/main.ts","./scripts/backup/storebackup.test.ts","./scripts/backup/storebackup.ts"],"version":"5.9.3"}

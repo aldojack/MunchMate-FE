@@ -25,16 +25,16 @@ Passwords and secret keys go straight into Supabase, GitHub, or Render settings.
 
 ### Foundation
 
-#### [ ] 1. Connect the app to Supabase
+#### [x] 1. Connect the app to Supabase
 
 **Needs:** setup tasks above
 
 Add the Supabase client, migrations, and a local Supabase for development. Local Supabase needs Docker Desktop running.
 
-- [ ] A new developer can start the app and a local database by following the README.
-- [ ] A sample database test runs with one command.
-- [ ] GitHub runs the Vitest and database tests on every pull request into `develop`, alongside the existing lint and build checks.
-- [ ] Only the public key is in the frontend, and environment files with real values are ignored by Git.
+- [x] A new developer can start the app and a local database by following the README.
+- [x] A sample database test runs with one command.
+- [x] GitHub runs the Vitest and database tests on every pull request into `develop`, alongside the existing lint and build checks.
+- [x] Only the public key is in the frontend, and environment files with real values are ignored by Git.
 
 #### [ ] 2. Back up the database every night
 
