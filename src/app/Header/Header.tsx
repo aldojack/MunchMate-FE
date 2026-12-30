@@ -20,8 +20,8 @@ const Header = () => {
       { name: "Planner", link: "/planner" },
     ],
     auth: [
-      { name: "Sign in", link: "/login" },
-      { name: "Sign up", link: "/signup" },
+      { name: "Sign in", link: "/sign-in" },
+      { name: "Sign up", link: "/sign-up" },
     ],
   };
   const visibleLinks = session

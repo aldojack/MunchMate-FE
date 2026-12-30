@@ -30,7 +30,7 @@ const SignUp = () => {
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin + withNextPath("/login", next),
+        emailRedirectTo: window.location.origin + withNextPath("/sign-in", next),
       },
     });
     if (error) setError(getAuthErrorMessage(error));
@@ -52,7 +52,7 @@ const SignUp = () => {
         <p className="text-text">
           Already have an account?{" "}
           <Link
-            to={withNextPath("/login", next)}
+            to={withNextPath("/sign-in", next)}
             className="text-primary underline"
           >
             Sign in
@@ -99,7 +99,7 @@ const SignUp = () => {
       <p className="text-text">
         Already have an account?{" "}
         <Link
-          to={withNextPath("/login", next)}
+          to={withNextPath("/sign-in", next)}
           className="text-primary underline"
         >
           Sign in

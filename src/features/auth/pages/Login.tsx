@@ -85,7 +85,7 @@ const Login = () => {
         <p>
           New to MunchMate?{" "}
           <Link
-            to={withNextPath("/signup", next)}
+            to={withNextPath("/sign-up", next)}
             className="text-primary underline"
           >
             Create an account
