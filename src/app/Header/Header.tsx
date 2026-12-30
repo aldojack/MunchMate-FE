@@ -5,11 +5,14 @@ import { Link } from "react-router";
 
 import avocado from "@/assets/darkavo.png";
 import egg from "@/assets/lightegg.png";
+import { supabase } from "@/config/supabase";
+import useAuthContext from "@/hooks/useAuthContext";
 import useThemeContext from "@/hooks/useThemeContext";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const { theme, changeTheme } = useThemeContext();
+  const { session, isLoading } = useAuthContext();
   const links = {
     main: [
       { name: "Add", link: "/recipes/add" },
@@ -17,10 +20,15 @@ const Header = () => {
       { name: "Planner", link: "/planner" },
     ],
     auth: [
-      { name: "Login", link: "/login" },
-      { name: "Sign Up", link: "/signup" },
+      { name: "Sign in", link: "/login" },
+      { name: "Sign up", link: "/signup" },
     ],
   };
+  const visibleLinks = session
+    ? { main: links.main, auth: [] }
+    : { main: [], auth: isLoading ? [] : links.auth };
+  // Other devices stay signed in
+  const signOut = () => supabase.auth.signOut({ scope: "local" });
   const ref = useRef<HTMLDivElement | null>(null);
   const toggle = () => setIsMenuOpen((state) => !state);
   const hamburgerMenu = isMenuOpen ? <MenuOpenIcon /> : <MenuIcon />;
@@ -65,7 +73,7 @@ const Header = () => {
           aria-label="Main navigation"
           className="hidden lg:flex items-center gap-8"
         >
-          {links.main.map((link) => (
+          {visibleLinks.main.map((link) => (
             <Link
               to={link.link}
               key={link.name}
@@ -77,7 +85,7 @@ const Header = () => {
         </nav>
 
         <div className="hidden lg:flex items-center gap-3">
-          {links.auth.map((link) => (
+          {visibleLinks.auth.map((link) => (
             <Link
               to={link.link}
               key={link.name}
@@ -86,6 +94,15 @@ const Header = () => {
               {link.name}
             </Link>
           ))}
+          {session && (
+            <button
+              type="button"
+              onClick={signOut}
+              className="text-text/70 transition hover:text-text"
+            >
+              Sign out
+            </button>
+          )}
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
@@ -100,6 +117,7 @@ const Header = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={toggle}
+              aria-label="Menu"
               aria-expanded={isMenuOpen}
               aria-controls="mobile-menu"
               className="rounded-full border border-primary/20 bg-background p-2 text-text transition hover:bg-primary/10"
@@ -119,7 +137,7 @@ const Header = () => {
           {isMenuOpen && (
             <div className="absolute right-4 top-full mt-3 w-64 rounded-[1.75rem] border border-primary/10 bg-background p-4 shadow-2xl">
               <div className="flex flex-col gap-3">
-                {links.main.concat(links.auth).map((link) => (
+                {[...visibleLinks.main, ...visibleLinks.auth].map((link) => (
                   <Link
                     key={link.name}
                     to={link.link}
@@ -129,6 +147,15 @@ const Header = () => {
                     {link.name}
                   </Link>
                 ))}
+                {session && (
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="rounded-2xl px-4 py-3 text-center text-text/90 transition hover:bg-primary/10 hover:text-text"
+                  >
+                    Sign out
+                  </button>
+                )}
               </div>
             </div>
           )}
