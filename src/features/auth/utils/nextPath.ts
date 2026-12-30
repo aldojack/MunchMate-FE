@@ -22,5 +22,8 @@ export const getNextPath = (search: string): string => {
 };
 
 /** Adds the page to return to onto a sign-in page's address. */
-export const withNextPath = (page: string, next: string): string =>
-  next === DEFAULT_PATH ? page : `${page}?next=${encodeURIComponent(next)}`;
+export const withNextPath = (page: string, next: string): string => {
+  if (next === DEFAULT_PATH) return page;
+  // Slashes are allowed here, and keep the address readable: ?next=/planner
+  return `${page}?next=${encodeURIComponent(next).replace(/%2F/g, "/")}`;
+};

@@ -75,7 +75,7 @@ describe("pages that need sign-in", () => {
       open(path, null);
 
       expect(await heading("Sign in")).toBeTruthy();
-      expect(window.location.pathname).toBe("/login");
+      expect(window.location.pathname).toBe("/sign-in");
     },
   );
 
@@ -121,7 +121,7 @@ describe("sign in", () => {
     auth.signInWithPassword.mockResolvedValue({
       error: { code: "invalid_credentials" },
     });
-    open("/login", null);
+    open("/sign-in", null);
     await fill("Email", "sam@example.com");
     await fill("Password", "wrong");
     await press("Sign in");
@@ -138,7 +138,7 @@ describe("sign in", () => {
     auth.signInWithPassword.mockResolvedValue({
       error: { code: "email_not_confirmed" },
     });
-    open("/login?next=%2Fplanner", null);
+    open("/sign-in?next=/planner", null);
     await fill("Email", "sam@example.com");
     await fill("Password", "correct horse");
     await press("Sign in");
@@ -147,7 +147,7 @@ describe("sign in", () => {
     expect(auth.resend).toHaveBeenCalledWith({
       type: "signup",
       email: "sam@example.com",
-      options: { emailRedirectTo: `${ORIGIN}/login?next=%2Fplanner` },
+      options: { emailRedirectTo: `${ORIGIN}/sign-in?next=/planner` },
     });
   });
 
@@ -159,7 +159,7 @@ describe("sign in", () => {
       expect.objectContaining({
         provider: "google",
         options: expect.objectContaining({
-          redirectTo: `${ORIGIN}/login?next=%2Fplanner`,
+          redirectTo: `${ORIGIN}/sign-in?next=/planner`,
         }),
       }),
     );
@@ -169,7 +169,7 @@ describe("sign in", () => {
     ["#error=access_denied&error_code=otp_expired", "expired"],
     ["?error=access_denied#error=access_denied", "not completed"],
   ])("explains a failed return to %s", async (address, message) => {
-    open(`/login${address}`, null);
+    open(`/sign-in${address}`, null);
 
     expect((await screen.findByRole("alert")).textContent).toContain(message);
   });
@@ -177,7 +177,7 @@ describe("sign in", () => {
 
 describe("sign up", () => {
   it("asks for the address to be confirmed, then returns to the page", async () => {
-    open("/signup?next=%2Fplanner", null);
+    open("/sign-up?next=/planner", null);
     await fill("Email", "sam@example.com");
     await fill("Password", "correct horse");
     await press("Create account");
@@ -186,7 +186,7 @@ describe("sign up", () => {
     expect(auth.signUp).toHaveBeenCalledWith({
       email: "sam@example.com",
       password: "correct horse",
-      options: { emailRedirectTo: `${ORIGIN}/login?next=%2Fplanner` },
+      options: { emailRedirectTo: `${ORIGIN}/sign-in?next=/planner` },
     });
   });
 
@@ -194,7 +194,7 @@ describe("sign up", () => {
     auth.signUp.mockResolvedValue({
       error: { code: "over_email_send_rate_limit" },
     });
-    open("/signup", null);
+    open("/sign-up", null);
     await fill("Email", "sam@example.com");
     await fill("Password", "correct horse");
     await press("Create account");

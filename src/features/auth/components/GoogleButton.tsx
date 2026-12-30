@@ -15,7 +15,7 @@ const GoogleButton = ({ next }: { next: string }) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + withNextPath("/login", next),
+        redirectTo: window.location.origin + withNextPath("/sign-in", next),
         // Without this, Google silently reuses the last account on a shared device
         queryParams: { prompt: "select_account" },
       },

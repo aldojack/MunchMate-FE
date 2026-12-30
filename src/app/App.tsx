@@ -24,8 +24,8 @@ function App() {
         <Routes>
           <Route element={<AuthLayout />}>
             <Route element={<RequireSignedOut />}>
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<SignUp />} />
+              <Route path="/sign-in" element={<Login />} />
+              <Route path="/sign-up" element={<SignUp />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
             <Route path="/reset-password" element={<ResetPassword />} />

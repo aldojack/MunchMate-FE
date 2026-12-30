@@ -14,7 +14,7 @@ const RequireAuth = () => {
   if (isLoading) return <AuthLoading />;
   if (!session) {
     return (
-      <Navigate to={withNextPath("/login", pathname + search + hash)} replace />
+      <Navigate to={withNextPath("/sign-in", pathname + search + hash)} replace />
     );
   }
 

@@ -56,7 +56,7 @@ const ForgotPassword = () => {
           disabled={isSubmitting}
         />
       </form>
-      <Link to="/login" className="text-primary underline">
+      <Link to="/sign-in" className="text-primary underline">
         Back to sign in
       </Link>
     </AuthCard>

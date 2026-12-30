@@ -17,7 +17,7 @@ const ResendConfirmation = ({ email, next }: ResendConfirmationProps) => {
       type: "signup",
       email,
       options: {
-        emailRedirectTo: window.location.origin + withNextPath("/login", next),
+        emailRedirectTo: window.location.origin + withNextPath("/sign-in", next),
       },
     });
     setResult(error ? getAuthErrorMessage(error) : "A new email is on its way.");
