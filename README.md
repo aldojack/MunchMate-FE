@@ -38,6 +38,8 @@ npm run dev
 
 4. Open the app in your browser at the address shown by Vite.
 
+   Every page needs an account. Sign up with any made-up address, then open the confirmation email in the test inbox at <http://127.0.0.1:54324>.
+
 5. Check that everything works:
 
 ```bash
@@ -58,6 +60,7 @@ No setup is needed for local development. `.env.development` is committed and po
 | `.env.development` | `npm run dev` | Yes, local values only |
 | `.env.development.local` | `npm run dev`, to override the file above | No |
 | `.env.local` | `npm run build`, for the hosted project | No |
+| `supabase/.env` | The local Supabase, only for [Google sign-in](./docs/SIGN-IN.md#on-your-computer) | No |
 
 To build against the hosted project, copy `.env.example` to `.env.local` and fill in the values from the Supabase dashboard.
 
@@ -82,6 +85,10 @@ npx supabase db push --remote
 ```
 
 This needs a one-off `npx supabase login` and `npx supabase link` in the folder you run it from. Add `--dry-run` to see what would be applied first.
+
+## Sign-in
+
+See [Sign-in setup](./docs/SIGN-IN.md) for the Supabase, Google, Render, and email settings.
 
 ## Backups
 

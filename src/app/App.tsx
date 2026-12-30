@@ -1,12 +1,20 @@
 import { BrowserRouter as Router, Route, Routes } from "react-router";
 
+import RequireAuth from "@/features/auth/components/RequireAuth";
+import RequireSignedOut from "@/features/auth/components/RequireSignedOut";
+import ForgotPassword from "@/features/auth/pages/ForgotPassword";
+import Login from "@/features/auth/pages/Login";
+import ResetPassword from "@/features/auth/pages/ResetPassword";
+import SignUp from "@/features/auth/pages/SignUp";
 import Home from "@/features/home/pages/Home";
 import Planner from "@/features/planner/pages/Planner";
 import AddRecipeForm from "@/features/recipes/components/AddRecipeForm/AddRecipeForm";
 import Recipes from "@/features/recipes/pages/FilterRecipes";
 import Recipe from "@/features/recipes/pages/Recipe";
 
+import AuthLayout from "./AuthLayout";
 import Layout from "./Layout";
+import NotFound from "./NotFound";
 import AppProviders from "./providers/AppProviders";
 
 function App() {
@@ -14,12 +22,23 @@ function App() {
     <AppProviders>
       <Router>
         <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/recipes" element={<Recipes />} />
-            <Route path="/recipes/add" element={<AddRecipeForm />} />
-            <Route path="/recipe/:recipeId" element={<Recipe />} />
-            <Route path="/planner" element={<Planner />} />
+          <Route element={<AuthLayout />}>
+            <Route element={<RequireSignedOut />}>
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+            </Route>
+            <Route path="/reset-password" element={<ResetPassword />} />
+          </Route>
+          <Route element={<RequireAuth />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/recipes" element={<Recipes />} />
+              <Route path="/recipes/add" element={<AddRecipeForm />} />
+              <Route path="/recipe/:recipeId" element={<Recipe />} />
+              <Route path="/planner" element={<Planner />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
           </Route>
         </Routes>
       </Router>
