@@ -12,6 +12,10 @@ export type SentInvitation = {
     | "expired";
   /** Empty until someone opens the link, or if they have not given a name. */
   invitedName: string | null;
+  invitedIsMe: boolean;
+  /** Empty if the sender has deleted their account. */
+  senderName: string | null;
+  senderIsMe: boolean;
   createdAt: string;
   expiresAt: string;
 };
@@ -41,6 +45,9 @@ type SentInvitationRow = {
   id: string;
   status: SentInvitation["status"];
   invited_name: string | null;
+  invited_is_me: boolean;
+  sender_name: string | null;
+  sender_is_me: boolean;
   created_at: string;
   expires_at: string;
 };
@@ -52,6 +59,9 @@ export const getSentInvitations = async (): Promise<SentInvitation[]> => {
     id: row.id,
     status: row.status,
     invitedName: row.invited_name,
+    invitedIsMe: row.invited_is_me,
+    senderName: row.sender_name,
+    senderIsMe: row.sender_is_me,
     createdAt: row.created_at,
     expiresAt: row.expires_at,
   }));

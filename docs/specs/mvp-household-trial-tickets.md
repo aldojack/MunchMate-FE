@@ -63,17 +63,17 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 - [x] Any other address sees the private trial message, and the database refuses the request even if the screen is bypassed.
 - [x] The list of approved addresses cannot be read from the app.
 
-#### [ ] 5. Invite and join
+#### [x] 5. Invite and join
 
 **Needs:** 4 · **Covers:** H2, H3, H4, H5, H6
 
-- [ ] Someone without an account can open a link, sign up, return to the invite, and accept or decline it.
-- [ ] Someone can leave after opening the link and accept it later within the seven days.
-- [ ] Tests cover links that are expired, cancelled, declined, already used, or tied to another account, and people already in a household.
-- [ ] A member opening their own household's link does not use it up.
-- [ ] Members see each invite's status and can cancel one that has not been accepted.
-- [ ] Members can open a household page that lists who is in it, and edit their own name there.
-- [ ] The accept-invite page asks for a name, filled in from Google when there is one.
+- [x] Someone without an account can open a link, sign up, return to the invite, and accept or decline it.
+- [x] Someone can leave after opening the link and accept it later within the seven days.
+- [x] Tests cover links that are expired, cancelled, declined, already used, or tied to another account, and people already in a household.
+- [x] A member opening their own household's link does not use it up.
+- [x] Members see each invite's status and can cancel one that has not been accepted.
+- [x] Members can open a household page that lists who is in it, and edit their own name there.
+- [x] The accept-invite page asks for a name, filled in from Google when there is one.
 
 #### [ ] 6. Leave a household or remove a member
 

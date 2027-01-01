@@ -29,6 +29,9 @@ const invite = (status: string, invitedName: string | null = null) => ({
   id: status,
   status,
   invitedName,
+  invitedIsMe: false,
+  senderName: "Ana",
+  senderIsMe: true,
   createdAt: "2027-01-01T15:00:00Z",
   expiresAt: "2027-01-08T15:00:00Z",
 });
@@ -155,6 +158,32 @@ describe("invites", () => {
       expect(await screen.findByText(text)).toBeTruthy();
     }
     expect(screen.getAllByRole("button", { name: /^Cancel/ })).toHaveLength(2);
+  });
+
+  it("tells the person who was invited who invited them", async () => {
+    api.getSentInvitations.mockResolvedValue([
+      {
+        ...invite("accepted", "Ana"),
+        invitedIsMe: true,
+        senderName: "Ben",
+        senderIsMe: false,
+      },
+    ]);
+    render(<Household />);
+
+    expect(await screen.findByText("Invited by Ben")).toBeTruthy();
+    expect(screen.queryByText(/^Accepted by/)).toBeNull();
+  });
+
+  it("says who created each invite", async () => {
+    api.getSentInvitations.mockResolvedValue([
+      invite("awaiting"),
+      { ...invite("opened", "Cat"), senderName: "Ben", senderIsMe: false },
+    ]);
+    render(<Household />);
+
+    expect(await screen.findByText(/^Created .* by you$/)).toBeTruthy();
+    expect(screen.getByText(/^Created .* by Ben$/)).toBeTruthy();
   });
 
   it("creates a link that can be copied", async () => {

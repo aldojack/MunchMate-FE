@@ -139,6 +139,18 @@ select set_eq(
   'accepting joins the household and saves the name'
 );
 select is(pg_temp.status('main'), 'accepted', 'an accepted invite says so');
+select results_eq(
+  $$ select invited_is_me, sender_name, sender_is_me from public.list_invitations() join links using (id) where name = 'main' $$,
+  $$ values (true, 'Ana', false) $$,
+  'the person who was invited sees who invited them'
+);
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000a');
+select results_eq(
+  $$ select invited_name, invited_is_me, sender_is_me from public.list_invitations() join links using (id) where name = 'main' $$,
+  $$ values ('Catherine', false, true) $$,
+  'the person who sent it sees who accepted'
+);
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000c');
 select is(public.accept_invitation(pg_temp.token('main'), 'Cat'), 'member', 'accepting twice changes nothing');
 select lives_ok('select public.create_invitation()', 'a new member can invite too');
 
