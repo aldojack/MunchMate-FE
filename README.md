@@ -97,6 +97,7 @@ The hosted database is backed up every night. See [Backups](./docs/BACKUPS.md) f
 ## Available scripts
 
 - `npm run dev` - start the Vite development server
+- `npm run dev:all` - start the local Supabase, then the development server (Docker Desktop must be running)
 - `npm run build` - compile TypeScript and build the production bundle
 - `npm run preview` - locally preview the production build
 - `npm run lint` - run ESLint on the repository

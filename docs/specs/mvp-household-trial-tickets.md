@@ -50,10 +50,10 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 
 **Needs:** 1 · **Covers:** A1
 
-- [ ] Google and email/password sign-in both work locally and on the live site.
-- [ ] An email account cannot be used until its address is confirmed.
+- [x] Google and email/password sign-in both work locally and on the live site.
+- [x] An email account cannot be used until its address is confirmed.
 - [ ] Confirmation and password reset emails reach an address outside the Supabase team.
-- [ ] Every other page sends signed-out visitors to sign in, then back to where they were going.
+- [x] Every other page sends signed-out visitors to sign in, then back to where they were going.
 
 #### [ ] 4. Create a household
 

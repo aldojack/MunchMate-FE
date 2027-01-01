@@ -54,8 +54,8 @@ Any Google account can own these credentials; it does not have to be the one tha
 
 In [Google Auth Platform](https://console.cloud.google.com/auth/overview), create a project called MunchMate, then:
 
-1. **Branding:** set the app name to MunchMate and fill in the two contact addresses.
-2. **Audience:** choose **External**, then **Publish app**. While it is in Testing, only listed test users can sign in.
+1. **Branding:** set the app name to MunchMate, the home page to `https://munchmate-fe.onrender.com`, and fill in the two contact addresses. Leave the logo empty, because adding one can trigger a review by Google.
+2. **Audience:** choose **External** and leave the app in **Testing**. Under **Test users**, add the Google account address of each person in the trial. Google refuses anyone else.
 3. **Data Access:** add `openid`, `userinfo.email` and `userinfo.profile`, and nothing else.
 4. **Clients > Create client:** choose **Web application** and enter:
 
@@ -64,7 +64,14 @@ In [Google Auth Platform](https://console.cloud.google.com/auth/overview), creat
 | Authorized JavaScript origins | `https://munchmate-fe.onrender.com` and `http://localhost:5173` |
 | Authorized redirect URIs | `https://<project ref>.supabase.co/auth/v1/callback` and `http://127.0.0.1:54321/auth/v1/callback` |
 
+The `localhost` and `127.0.0.1` addresses are only for testing on your own computer.
+
 Copy the client ID and secret into Supabase, under **Authentication > Sign In / Providers > Google**, and turn the provider on. Leave **Skip nonce checks** off.
+
+### Review before opening to other households
+
+- **Publish the app.** Google requires a privacy policy page first, which must be readable without signing in.
+- **Decide whether to remove the local addresses** from this client. Local Google sign-in would then need a separate client for development.
 
 ### On your computer
 
