@@ -22,7 +22,7 @@ const Button = ({
   return (
     <button
       {...rest}
-      className={`${variantMapping[variant]} rounded-lg text-white px-4 py-2 w-fit`}
+      className={`${variantMapping[variant]} rounded-lg text-white px-4 py-2 w-fit disabled:cursor-not-allowed disabled:opacity-50`}
       type={type}
     >
       {name}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Household from "./Household";
@@ -19,6 +19,12 @@ vi.mock("@/hooks/useAuthContext", () => ({
 }));
 
 const LINK = "https://example.com/invite/abc";
+const member = (id: string, displayName: string, isCreator = false) => ({
+  id,
+  displayName,
+  joinedAt: "2027-01-01T15:00:00Z",
+  isCreator,
+});
 const invite = (status: string, invitedName: string | null = null) => ({
   id: status,
   status,
@@ -35,8 +41,8 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
   api.getMembers.mockResolvedValue([
-    { id: "1", displayName: "Ana" },
-    { id: "2", displayName: "Ben" },
+    member("1", "Ana", true),
+    member("2", "Ben"),
   ]);
   api.getSentInvitations.mockResolvedValue([]);
   api.createInvitation.mockResolvedValue({ id: "awaiting", link: LINK });
@@ -48,8 +54,11 @@ describe("household page", () => {
   it("lists the members", async () => {
     render(<Household />);
 
-    expect(await screen.findByText("Ana (you)")).toBeTruthy();
-    expect(screen.getByText("Ben")).toBeTruthy();
+    const ana = within(await screen.findByRole("row", { name: /^Ana \(you\)/ }));
+    expect(ana.getByText("Created the household")).toBeTruthy();
+    expect(ana.getByText("1 January 2027")).toBeTruthy();
+    const ben = within(screen.getByRole("row", { name: /^Ben/ }));
+    expect(ben.queryByText("Created the household")).toBeNull();
   });
 
   it("offers another try when it cannot be loaded", async () => {
@@ -67,12 +76,46 @@ describe("changing your name", () => {
     render(<Household />);
     await userEvent.clear(await nameField());
     await userEvent.type(await nameField(), " Anna ");
-    api.getMembers.mockResolvedValue([{ id: "1", displayName: "Anna" }]);
+    api.getMembers.mockResolvedValue([member("1", "Anna")]);
     await press("Save name");
 
     expect(api.saveDisplayName).toHaveBeenCalledWith("Anna");
     expect(await screen.findByText("Anna (you)")).toBeTruthy();
     expect(screen.getByRole("status").textContent).toContain("saved");
+  });
+
+  it("can only be saved after it has been edited", async () => {
+    render(<Household />);
+    const save = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Save name",
+    });
+    expect(save.disabled).toBe(true);
+
+    await userEvent.type(await nameField(), "b");
+    expect(save.disabled).toBe(false);
+    await userEvent.type(await nameField(), "{Backspace}");
+    expect(save.disabled).toBe(true);
+
+    await userEvent.type(await nameField(), "b");
+    await press("Save name");
+    await screen.findByRole("status");
+    expect(save.disabled).toBe(true);
+  });
+
+  it("hides the saved message after a few seconds", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      render(<Household />);
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.type(await nameField(), "b");
+      await user.click(screen.getByRole("button", { name: "Save name" }));
+      expect(await screen.findByRole("status")).toBeTruthy();
+
+      act(() => vi.advanceTimersByTime(4000));
+      expect(screen.queryByRole("status")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps what was typed when saving fails", async () => {

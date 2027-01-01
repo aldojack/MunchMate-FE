@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(37);
 
 -- Accounts are added the way Supabase Auth does it, so the trigger runs.
 create function pg_temp.add_account(
@@ -142,6 +142,11 @@ select throws_ok($$ update public.profiles set display_name = 'X' $$, '42501', n
 ------------------------------------------------ Sharing a household
 
 reset role;
+select is_empty(
+  $$ select 1 from public.household_members m join public.households h on h.id = m.household_id
+     where m.user_id::text like '00000000-0000-4000-8000-%' and m.joined_at <> h.created_at $$,
+  'the creator joins at the moment the household is created, which is how the app recognises them'
+);
 select throws_ok(
   $$ insert into public.household_members (user_id, household_id)
      select '00000000-0000-4000-8000-00000000000a', household_id from public.household_members

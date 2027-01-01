@@ -10,6 +10,7 @@ import { getSentInvitations, type SentInvitation } from "../api/invitations";
 import { getMembers, type Member } from "../api/members";
 import EditNameForm from "../components/EditNameForm";
 import Invitations from "../components/Invitations";
+import MembersTable from "../components/MembersTable";
 
 type Details = { members: Member[]; invitations: SentInvitation[] };
 
@@ -57,14 +58,7 @@ const Household = () => {
         <>
           <section className="flex flex-col gap-3">
             <h2 className="text-xl font-semibold">Members</h2>
-            <ul className="flex flex-col gap-2">
-              {details.members.map((member) => (
-                <li key={member.id}>
-                  {member.displayName}
-                  {member.id === userId && " (you)"}
-                </li>
-              ))}
-            </ul>
+            <MembersTable members={details.members} userId={userId} />
             <EditNameForm
               initialName={me?.displayName ?? ""}
               onSaved={load}
