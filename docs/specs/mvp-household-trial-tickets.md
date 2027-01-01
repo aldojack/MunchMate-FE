@@ -55,13 +55,13 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 - [ ] Confirmation and password reset emails reach an address outside the Supabase team.
 - [x] Every other page sends signed-out visitors to sign in, then back to where they were going.
 
-#### [ ] 4. Create a household
+#### [x] 4. Create a household
 
 **Needs:** 3 · **Covers:** A2, A3, A4, H1
 
-- [ ] An approved address can create one household and cannot create or join a second.
-- [ ] Any other address sees the private trial message, and the database refuses the request even if the screen is bypassed.
-- [ ] The list of approved addresses cannot be read from the app.
+- [x] An approved address can create one household and cannot create or join a second.
+- [x] Any other address sees the private trial message, and the database refuses the request even if the screen is bypassed.
+- [x] The list of approved addresses cannot be read from the app.
 
 #### [ ] 5. Invite and join
 
