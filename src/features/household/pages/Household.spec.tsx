@@ -1,0 +1,168 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import Household from "./Household";
+
+const api = vi.hoisted(() => ({
+  getSentInvitations: vi.fn(),
+  createInvitation: vi.fn(),
+  cancelInvitation: vi.fn(),
+  getMembers: vi.fn(),
+  saveDisplayName: vi.fn(),
+}));
+
+vi.mock("../api/invitations", () => api);
+vi.mock("../api/members", () => api);
+vi.mock("@/hooks/useAuthContext", () => ({
+  default: () => ({ session: { user: { id: "1" } } }),
+}));
+
+const LINK = "https://example.com/invite/abc";
+const invite = (status: string, invitedName: string | null = null) => ({
+  id: status,
+  status,
+  invitedName,
+  createdAt: "2027-01-01T15:00:00Z",
+  expiresAt: "2027-01-08T15:00:00Z",
+});
+
+const press = async (name: string | RegExp) =>
+  userEvent.click(await screen.findByRole("button", { name }));
+const nameField = () => screen.findByLabelText<HTMLInputElement>("Your name");
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  api.getMembers.mockResolvedValue([
+    { id: "1", displayName: "Ana" },
+    { id: "2", displayName: "Ben" },
+  ]);
+  api.getSentInvitations.mockResolvedValue([]);
+  api.createInvitation.mockResolvedValue({ id: "awaiting", link: LINK });
+});
+
+afterEach(cleanup);
+
+describe("household page", () => {
+  it("lists the members", async () => {
+    render(<Household />);
+
+    expect(await screen.findByText("Ana (you)")).toBeTruthy();
+    expect(screen.getByText("Ben")).toBeTruthy();
+  });
+
+  it("offers another try when it cannot be loaded", async () => {
+    api.getMembers.mockRejectedValueOnce(new Error("offline"));
+    render(<Household />);
+    await press("Try again");
+
+    expect(await screen.findByText("Ben")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("changing your name", () => {
+  it("saves the name and updates the list", async () => {
+    render(<Household />);
+    await userEvent.clear(await nameField());
+    await userEvent.type(await nameField(), " Anna ");
+    api.getMembers.mockResolvedValue([{ id: "1", displayName: "Anna" }]);
+    await press("Save name");
+
+    expect(api.saveDisplayName).toHaveBeenCalledWith("Anna");
+    expect(await screen.findByText("Anna (you)")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("saved");
+  });
+
+  it("keeps what was typed when saving fails", async () => {
+    api.saveDisplayName.mockRejectedValue(new Error("offline"));
+    render(<Household />);
+    await userEvent.type(await nameField(), "bel");
+    await press("Save name");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "not saved",
+    );
+    expect((await nameField()).value).toBe("Anabel");
+  });
+});
+
+describe("invites", () => {
+  it("shows the status of each one, and only offers to cancel open ones", async () => {
+    api.getSentInvitations.mockResolvedValue([
+      invite("awaiting"),
+      invite("opened", "Cat"),
+      invite("accepted", "Ben"),
+      invite("declined", null),
+      invite("cancelled"),
+      invite("expired"),
+    ]);
+    render(<Household />);
+
+    for (const text of [
+      /^Awaiting/,
+      "Opened by Cat",
+      "Accepted by Ben",
+      "Declined by someone who has not given a name",
+      "Cancelled",
+      "Expired",
+    ]) {
+      expect(await screen.findByText(text)).toBeTruthy();
+    }
+    expect(screen.getAllByRole("button", { name: /^Cancel/ })).toHaveLength(2);
+  });
+
+  it("creates a link that can be copied", async () => {
+    const user = userEvent.setup();
+    render(<Household />);
+    await user.click(
+      await screen.findByRole("button", { name: "Create invite link" }),
+    );
+
+    expect(
+      (await screen.findByLabelText<HTMLInputElement>("Invite link")).value,
+    ).toBe(LINK);
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await screen.findByText("Link copied.")).toBeTruthy();
+    expect(await navigator.clipboard.readText()).toBe(LINK);
+  });
+
+  it("hides the link once its invite is cancelled", async () => {
+    api.cancelInvitation.mockResolvedValue(true);
+    render(<Household />);
+    await screen.findByText("Ben");
+    api.getSentInvitations.mockResolvedValue([invite("awaiting")]);
+    await press("Create invite link");
+    await screen.findByLabelText("Invite link");
+    api.getSentInvitations.mockResolvedValue([invite("cancelled")]);
+    await press(/^Cancel invite/);
+
+    expect(api.cancelInvitation).toHaveBeenCalledWith("awaiting");
+    expect(await screen.findByText("Cancelled")).toBeTruthy();
+    expect(screen.queryByLabelText("Invite link")).toBeNull();
+  });
+
+  it("says so when an invite was accepted before it could be cancelled", async () => {
+    api.getSentInvitations.mockResolvedValueOnce([invite("opened", "Cat")]);
+    api.getSentInvitations.mockResolvedValue([invite("accepted", "Cat")]);
+    api.cancelInvitation.mockResolvedValue(false);
+    render(<Household />);
+    await press(/^Cancel invite/);
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "no longer be cancelled",
+    );
+    expect(await screen.findByText("Accepted by Cat")).toBeTruthy();
+  });
+
+  it("explains when an invite cannot be created", async () => {
+    api.createInvitation.mockRejectedValue(new Error("offline"));
+    render(<Household />);
+    await press("Create invite link");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "not created",
+    );
+  });
+});

@@ -1,13 +1,11 @@
 import { type FormEvent, useState } from "react";
 
 import Button from "@/components/ui/Button/Button";
-import FormField from "@/components/ui/FormField/FormField";
 import Message from "@/components/ui/Message/Message";
 
-import { createHousehold } from "../api/household";
+import NameField from "./NameField";
 
-// Matches the limit in the database
-const MAX_NAME_LENGTH = 50;
+import { createHousehold } from "../api/household";
 
 type CreateHouseholdFormProps = {
   initialName: string;
@@ -54,15 +52,7 @@ const CreateHouseholdForm = ({
       </p>
       {error && <Message tone="error">{error}</Message>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <FormField
-          id="display-name"
-          label="Your name"
-          hint="Shown to the other people in your household"
-          autoComplete="name"
-          maxLength={MAX_NAME_LENGTH}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
+        <NameField value={name} onChange={setName} />
         <Button
           name={isSubmitting ? "Creating household…" : "Create household"}
           type="submit"

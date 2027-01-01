@@ -8,6 +8,8 @@ import ResetPassword from "@/features/auth/pages/ResetPassword";
 import SignUp from "@/features/auth/pages/SignUp";
 import Home from "@/features/home/pages/Home";
 import RequireHousehold from "@/features/household/components/RequireHousehold";
+import AcceptInvite from "@/features/household/pages/AcceptInvite";
+import Household from "@/features/household/pages/Household";
 import Planner from "@/features/planner/pages/Planner";
 import AddRecipeForm from "@/features/recipes/components/AddRecipeForm/AddRecipeForm";
 import Recipes from "@/features/recipes/pages/FilterRecipes";
@@ -33,6 +35,9 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
           </Route>
           <Route element={<RequireAuth />}>
+            <Route element={<AuthLayout showPageLinks={false} />}>
+              <Route path="/invite/:token" element={<AcceptInvite />} />
+            </Route>
             <Route
               element={
                 <RequireHousehold header={<Header showPageLinks={false} />} />
@@ -44,6 +49,7 @@ function App() {
                 <Route path="/recipes/add" element={<AddRecipeForm />} />
                 <Route path="/recipe/:recipeId" element={<Recipe />} />
                 <Route path="/planner" element={<Planner />} />
+                <Route path="/household" element={<Household />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Route>
