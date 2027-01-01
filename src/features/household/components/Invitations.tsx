@@ -12,15 +12,21 @@ import {
 } from "../api/invitations";
 import { formatDateTime } from "../utils/formatDateTime";
 
-const describe = ({ status, invitedName }: SentInvitation): string => {
-  const name = invitedName ?? "someone who has not given a name";
+/** Worded for the person looking at it, who may be the one who was invited. */
+const describe = (invitation: SentInvitation): string => {
+  const { status, invitedName, invitedIsMe, senderName } = invitation;
+  const name = invitedIsMe
+    ? "you"
+    : (invitedName ?? "someone who has not given a name");
   switch (status) {
     case "awaiting":
       return "Awaiting: nobody has opened the link yet";
     case "opened":
       return `Opened by ${name}`;
     case "accepted":
-      return `Accepted by ${name}`;
+      return invitedIsMe
+        ? `Invited by ${senderName ?? "a former member"}`
+        : `Accepted by ${name}`;
     case "declined":
       return `Declined by ${name}`;
     case "cancelled":
@@ -99,7 +105,14 @@ const Invitations = ({ invitations, onChange }: InvitationsProps) => {
             >
               <div>
                 <p>{describe(invitation)}</p>
-                <p className="text-sm text-text/70">Created {createdAt}</p>
+                <p className="text-sm text-text/70">
+                  Created {createdAt}
+                  {invitation.senderIsMe && " by you"}
+                  {!invitation.senderIsMe &&
+                    !invitation.invitedIsMe &&
+                    invitation.senderName &&
+                    ` by ${invitation.senderName}`}
+                </p>
                 {isPending && (
                   <p className="text-sm text-text/70">
                     Expires {formatDateTime(invitation.expiresAt)}
