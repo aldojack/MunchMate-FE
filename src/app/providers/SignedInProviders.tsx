@@ -4,7 +4,7 @@ import { MealPlannerProvider } from "@/features/planner/context/MealPlannerConte
 import { RecipeProvider } from "@/features/recipes/context/RecipeContext";
 import { ShoppingListProvider } from "@/features/shopping-list/context/ShoppingListContext";
 
-/** Data that is only loaded for someone who is signed in. */
+/** Data that is only loaded for a member of a household. */
 const SignedInProviders = ({ children }: { children: ReactNode }) => (
   <RecipeProvider>
     <MealPlannerProvider>

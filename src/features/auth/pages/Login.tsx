@@ -2,11 +2,11 @@ import { type FormEvent, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import Button from "@/components/ui/Button/Button";
+import FormField from "@/components/ui/FormField/FormField";
+import Message from "@/components/ui/Message/Message";
+import PageCard from "@/components/ui/PageCard/PageCard";
 import { supabase } from "@/config/supabase";
 
-import AuthCard from "../components/AuthCard";
-import AuthField from "../components/AuthField";
-import AuthMessage from "../components/AuthMessage";
 import GoogleButton from "../components/GoogleButton";
 import ResendConfirmation from "../components/ResendConfirmation";
 import {
@@ -45,18 +45,18 @@ const Login = () => {
   };
 
   return (
-    <AuthCard title="Sign in">
+    <PageCard title="Sign in">
       {error && (
-        <AuthMessage tone="error">
+        <Message tone="error">
           {error}
           {unconfirmedEmail && (
             <ResendConfirmation email={unconfirmedEmail} next={next} />
           )}
-        </AuthMessage>
+        </Message>
       )}
       <GoogleButton next={next} />
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <AuthField
+        <FormField
           id="email"
           label="Email"
           type="email"
@@ -64,7 +64,7 @@ const Login = () => {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <AuthField
+        <FormField
           id="password"
           label="Password"
           type="password"
@@ -92,7 +92,7 @@ const Login = () => {
           </Link>
         </p>
       </div>
-    </AuthCard>
+    </PageCard>
   );
 };
 

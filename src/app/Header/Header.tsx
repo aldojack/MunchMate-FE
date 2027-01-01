@@ -9,7 +9,12 @@ import { supabase } from "@/config/supabase";
 import useAuthContext from "@/hooks/useAuthContext";
 import useThemeContext from "@/hooks/useThemeContext";
 
-const Header = () => {
+type HeaderProps = {
+  /** Off for someone without a household, who cannot open those pages yet. */
+  showPageLinks?: boolean;
+};
+
+const Header = ({ showPageLinks = true }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const { theme, changeTheme } = useThemeContext();
   const { session, isLoading } = useAuthContext();
@@ -25,7 +30,7 @@ const Header = () => {
     ],
   };
   const visibleLinks = session
-    ? { main: links.main, auth: [] }
+    ? { main: showPageLinks ? links.main : [], auth: [] }
     : { main: [], auth: isLoading ? [] : links.auth };
   // Other devices stay signed in
   const signOut = () => supabase.auth.signOut({ scope: "local" });

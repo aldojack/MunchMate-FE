@@ -2,11 +2,11 @@ import { type FormEvent, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import Button from "@/components/ui/Button/Button";
+import FormField from "@/components/ui/FormField/FormField";
+import Message from "@/components/ui/Message/Message";
+import PageCard from "@/components/ui/PageCard/PageCard";
 import { supabase } from "@/config/supabase";
 
-import AuthCard from "../components/AuthCard";
-import AuthField from "../components/AuthField";
-import AuthMessage from "../components/AuthMessage";
 import GoogleButton from "../components/GoogleButton";
 import ResendConfirmation from "../components/ResendConfirmation";
 import { getAuthErrorMessage, MIN_PASSWORD_LENGTH } from "../utils/authMessages";
@@ -42,13 +42,13 @@ const SignUp = () => {
     // Supabase does not say when an address already has an account, so that
     // nobody can use this form to find out who does. The wording covers both.
     return (
-      <AuthCard title="Check your email">
-        <AuthMessage>
+      <PageCard title="Check your email">
+        <Message>
           If {email} is new to MunchMate, a link to confirm it is on its way.
           Open the link to finish signing up. Check your spam folder if it does
           not arrive.
           <ResendConfirmation email={email} next={next} />
-        </AuthMessage>
+        </Message>
         <p className="text-text">
           Already have an account?{" "}
           <Link
@@ -63,16 +63,16 @@ const SignUp = () => {
           </Link>{" "}
           instead.
         </p>
-      </AuthCard>
+      </PageCard>
     );
   }
 
   return (
-    <AuthCard title="Create an account">
+    <PageCard title="Create an account">
       <GoogleButton next={next} />
-      {error && <AuthMessage tone="error">{error}</AuthMessage>}
+      {error && <Message tone="error">{error}</Message>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <AuthField
+        <FormField
           id="email"
           label="Email"
           type="email"
@@ -80,7 +80,7 @@ const SignUp = () => {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <AuthField
+        <FormField
           id="password"
           label="Password"
           type="password"
@@ -105,7 +105,7 @@ const SignUp = () => {
           Sign in
         </Link>
       </p>
-    </AuthCard>
+    </PageCard>
   );
 };
 

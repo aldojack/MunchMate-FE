@@ -72,6 +72,8 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 - [ ] Tests cover links that are expired, cancelled, declined, already used, or tied to another account, and people already in a household.
 - [ ] A member opening their own household's link does not use it up.
 - [ ] Members see each invite's status and can cancel one that has not been accepted.
+- [ ] Members can open a household page that lists who is in it, and edit their own name there.
+- [ ] The accept-invite page asks for a name, filled in from Google when there is one.
 
 #### [ ] 6. Leave a household
 
@@ -231,3 +233,10 @@ Create the department, ingredient, and recipe tables, then run the one-off impor
 
 - [ ] The app owner can promote a household's ingredient from Supabase.
 - [ ] Every household that had its own version switches to the global one, and its recipes, lists, and ticks stay the same.
+
+#### [ ] 23. Improve the private trial page
+
+**Needs:** 4 · **Covers:** A2 (appearance only)
+
+- [ ] The page fills the screen, with a "private dining" theme and food imagery, in light and dark mode and on a phone.
+- [ ] The agreed private trial message keeps its wording.

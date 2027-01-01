@@ -1,12 +1,12 @@
 import type { InputHTMLAttributes } from "react";
 
-type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string;
   label: string;
   hint?: string;
 };
 
-const AuthField = ({ id, label, hint, ...input }: AuthFieldProps) => (
+const FormField = ({ id, label, hint, ...input }: FormFieldProps) => (
   <div className="flex flex-col gap-1">
     <label htmlFor={id} className="text-sm font-medium text-text">
       {label}
@@ -26,4 +26,4 @@ const AuthField = ({ id, label, hint, ...input }: AuthFieldProps) => (
   </div>
 );
 
-export default AuthField;
+export default FormField;
