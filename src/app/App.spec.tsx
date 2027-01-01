@@ -2,6 +2,9 @@
 import type { Session } from "@supabase/supabase-js";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useContext } from "react";
+
+import RecheckHouseholdContext from "@/features/household/context/RecheckHouseholdContext";
 
 import App from "./App";
 
@@ -30,7 +33,15 @@ vi.mock("@/config/supabase", () => ({ supabase: { auth } }));
 vi.mock("@/features/household/api/household", () => household);
 vi.mock("@/features/household/api/invitations", () => invitations);
 vi.mock("@/features/household/pages/Household", () => ({
-  default: () => <h1>Household page</h1>,
+  default: function HouseholdPage() {
+    const recheck = useContext(RecheckHouseholdContext);
+    return (
+      <>
+        <h1>Household page</h1>
+        <button onClick={recheck}>Leave</button>
+      </>
+    );
+  },
 }));
 vi.mock("@/features/recipes/api/recipes", () => ({
   getAllRecipes: async () => [],
@@ -311,6 +322,20 @@ describe("pages that need a household", () => {
     await press("Create household");
 
     expect(await heading("Planner page")).toBeTruthy();
+  });
+
+  it("closes the app's pages to someone who leaves", async () => {
+    open("/household", session);
+    await heading("Household page");
+    household.getHouseholdStatus.mockResolvedValue({
+      kind: "none",
+      canCreate: false,
+      displayName: "Sam",
+    });
+    await press("Leave");
+
+    expect(await heading("Private trial")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Planner" })).toBeNull();
   });
 
   it("offers another try when the household cannot be loaded", async () => {

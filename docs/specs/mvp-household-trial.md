@@ -51,7 +51,7 @@ Marking a meal Cooked or Skipped must be ready by the end of week one. Past plan
 - **H4** Membership starts only when the invited person accepts. They can decline, or come back and accept later within the seven days.
 - **H5** Members see each invite as awaiting, opened (with the person's name), accepted, declined, cancelled, or expired. They can cancel one that has not been accepted.
 - **H6** An invite tied to one account cannot be used by another. Someone in a different household must leave it before accepting. A member opening their own household's link does not use it up.
-- **H7** Anyone can leave, and the owner can remove another member after a clear warning. Either way, that person loses access immediately and everything they added stays. Someone who was removed can be invited again. If the owner leaves, the member who joined earliest becomes the owner.
+- **H7** Anyone can leave, and the owner can remove another member after a clear warning. Either way, that person loses access immediately and everything they added stays, except that open invites they sent or opened are cancelled. Someone who was removed can be invited again. If the owner leaves, the member who joined earliest becomes the owner.
 - **H8** When the last member leaves, the household and its data are deleted after a clear warning.
 
 ### Recipes and ingredients

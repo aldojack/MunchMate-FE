@@ -8,7 +8,7 @@ MunchMate FE is the frontend for a meal planning application built with React, T
 - Meal planner page with contextual state
 - Recipe listing, recipe details, and add recipe form
 - Shopping list drawer with floating action button
-- Household page for members, invite links, and changing your name
+- Household page for members, invite links, changing your name, and leaving
 - Theme provider and reusable shared components
 - Tailwind CSS plus MUI for visual components
 
@@ -106,6 +106,14 @@ A new local database, or one rebuilt with `npm run db:reset`, already approves `
 Any member can create a link on the **Household** page. The invited person does not need to be approved. Each link works for one person, is tied to the account that opens it, and lasts seven days. Only a hash of the link is stored, so a lost link cannot be looked up: cancel it and create another.
 
 To try it locally, open the link in a private window and sign up with any made-up address.
+
+## Leave a household or remove someone
+
+Both are on the **Household** page, after a warning. Only the owner, marked with a crown, can remove someone else. If the owner leaves, the member who joined earliest becomes the owner.
+
+Whoever goes loses access immediately. What they added stays, but open invites they sent or opened are cancelled, so they need a new one to come back.
+
+When the last member leaves, the household and all its data are deleted. The same happens if you delete the last member's account in the Supabase dashboard, where there is no warning.
 
 ## Sign-in
 

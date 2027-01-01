@@ -57,6 +57,7 @@ This document captures the main conventions for frontend development in the Munc
 - New tables and functions cannot be reached from the app until a migration grants access, for example `grant select on public.example to authenticated`.
 - Add database tests in `supabase/tests/database`, named `*.test.sql`. Wrap each file in `begin` and `rollback` so it leaves nothing behind.
 - For any table holding household data, test that another household cannot read or change it.
+- Link household data to `public.households` with `on delete cascade`, so it is deleted when the last member leaves. A database test fails if a link does not. Never delete it along with the member who added it.
 - Put helper functions used by policies and triggers in the `private` schema, which the app cannot call directly. Give every `security definer` function `set search_path = ''`.
 - Never add real email addresses to a migration or `supabase/seed.sql`, because this repository is public.
 - Import the client from `@/config/supabase`; do not create another one.
