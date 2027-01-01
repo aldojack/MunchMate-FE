@@ -130,6 +130,16 @@ select is(
 ) from unnest(array['by art', 'by ana, for art']) name;
 select is(public.accept_invitation(pg_temp.token('by ana'), 'Art'), 'accepted', 'someone removed can be invited again');
 
+-- An accepted invite is used up, even for the person who accepted it
+select is(public.leave_household(), 'left', 'Art leaves after accepting');
+select is(public.open_invitation(pg_temp.token('by ana')) ->> 'status', 'used', 'someone who left cannot open the invite they accepted');
+select is(public.accept_invitation(pg_temp.token('by ana'), 'Art'), 'used', 'someone who left cannot accept the same invite again');
+select is_empty('select * from public.households', 'trying again does not give access');
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000a');
+select pg_temp.invite('for art again');
+select pg_temp.sign_in('00000000-0000-4000-8000-0000000000a1');
+select is(public.accept_invitation(pg_temp.token('for art again'), 'Art'), 'accepted', 'someone who left can come back with a new invite');
+
 ------------------------------------------------ Leaving
 
 select pg_temp.sign_in('00000000-0000-4000-8000-0000000000a3');
@@ -151,6 +161,8 @@ select results_eq(
   'the member who joined earliest becomes the owner'
 );
 select ok(public.remove_member('00000000-0000-4000-8000-00000000000c'), 'the new owner can remove a member');
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000c');
+select is(public.accept_invitation(pg_temp.token('by art, accepted'), 'Cat'), 'used', 'someone removed cannot accept the same invite again');
 
 -- Art is the only other member now, and their account is deleted
 reset role;
