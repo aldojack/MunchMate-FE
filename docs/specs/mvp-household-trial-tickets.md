@@ -75,13 +75,15 @@ Add the Supabase client, migrations, and a local Supabase for development. Local
 - [ ] Members can open a household page that lists who is in it, and edit their own name there.
 - [ ] The accept-invite page asks for a name, filled in from Google when there is one.
 
-#### [ ] 6. Leave a household
+#### [ ] 6. Leave a household or remove a member
 
 **Needs:** 5 · **Covers:** H7, H8
 
 - [ ] Someone who leaves loses access immediately, and what they added stays.
 - [ ] The last member sees a clear warning, after which the household and all its data are deleted.
-- [ ] Nobody can remove another member.
+- [ ] The owner can remove another member from the household page, after a warning. That person loses access immediately, and what they added stays.
+- [ ] Nobody else can remove a member, even if the screen is bypassed.
+- [ ] If the owner leaves, the member who joined earliest becomes the owner, and the crown moves to them. This needs the owner to be stored: until now the app works it out from who created the household.
 
 ### Recipes
 

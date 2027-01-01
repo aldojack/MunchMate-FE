@@ -8,6 +8,7 @@ MunchMate FE is the frontend for a meal planning application built with React, T
 - Meal planner page with contextual state
 - Recipe listing, recipe details, and add recipe form
 - Shopping list drawer with floating action button
+- Household page for members, invite links, and changing your name
 - Theme provider and reusable shared components
 - Tailwind CSS plus MUI for visual components
 
@@ -38,7 +39,7 @@ npm run dev
 
 4. Open the app in your browser at the address shown by Vite.
 
-   Every page needs an account in a household. Sign up as `owner@example.com`, the only address approved to [create one](#approve-someone-to-create-a-household) locally, then open the confirmation email in the test inbox at <http://127.0.0.1:54324>.
+   Every page except an invite link needs an account in a household. Sign up as `owner@example.com`, the only address approved to [create one](#approve-someone-to-create-a-household) locally, then open the confirmation email in the test inbox at <http://127.0.0.1:54324>.
 
 5. Check that everything works:
 
@@ -99,6 +100,12 @@ insert into public.approved_creators (email) values ('name@example.com');
 It must be the address they sign in with, including for Google. They then refresh the app. Removing an address later does not affect a household that already exists.
 
 A new local database, or one rebuilt with `npm run db:reset`, already approves `owner@example.com` from `supabase/seed.sql`.
+
+## Invite someone to a household
+
+Any member can create a link on the **Household** page. The invited person does not need to be approved. Each link works for one person, is tied to the account that opens it, and lasts seven days. Only a hash of the link is stored, so a lost link cannot be looked up: cancel it and create another.
+
+To try it locally, open the link in a private window and sign up with any made-up address.
 
 ## Sign-in
 

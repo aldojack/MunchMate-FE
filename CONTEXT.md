@@ -16,6 +16,10 @@ _Avoid_: Treating domain state as application-wide solely because multiple featu
 A group of people with their own accounts who share a recipe library, meal plan, and shopping list.
 _Avoid_: Treating shared household data as owned by one member's personal account or allowing an account to join multiple households in the MVP.
 
+**Household owner**:
+The member who created the household, or who took over when the previous owner left; their only extra right is removing another member.
+_Avoid_: Confusing them with the app owner, who runs MunchMate, or giving them other rights over shared data.
+
 **Household invitation**:
 A single-use link that lets an authenticated account request membership in a household and expires seven days after creation.
 _Avoid_: Granting household access just because someone has opened or received the link.
@@ -105,7 +109,7 @@ _Avoid_: Treating recipe attribution as shared content metadata without another 
 - During the private trial anyone can sign in, but only email addresses approved by the app owner can create a **Household**; accepting an invitation needs no approval. An account without a household sees no recipes or ingredients.
 - Any member can cancel a pending **Household invitation**, and the invited person can decline it; both end the link. Opening a link does not extend its seven days.
 - An account that already belongs to a **Household** must leave it before accepting an invitation to another.
-- Members can remove only themselves in the MVP. A departing member's contributions stay with the **Household**; when the last member leaves, the household and all its data are deleted after a clear warning.
+- The person who creates a **Household** is its **Household owner**. Any member can leave, but only the owner can remove someone else. If the owner leaves, the member who joined earliest becomes the owner. A departing member's contributions stay with the **Household**; when the last member leaves, the household and all its data are deleted after a clear warning.
 - The **Planner** feature stores selected meal IDs by day and meal type for the current and immediately upcoming **Planning week**.
 - Past **Planning weeks** remain available as history; a planned meal is not recorded as eaten unless a future explicit action says so.
 - Each planned meal occurrence can be marked **Cooked** or **Skipped** for **Meal history**.

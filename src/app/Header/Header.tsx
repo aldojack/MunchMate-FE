@@ -23,6 +23,7 @@ const Header = ({ showPageLinks = true }: HeaderProps) => {
       { name: "Add", link: "/recipes/add" },
       { name: "Recipes", link: "/recipes" },
       { name: "Planner", link: "/planner" },
+      { name: "Household", link: "/household" },
     ],
     auth: [
       { name: "Sign in", link: "/sign-in" },

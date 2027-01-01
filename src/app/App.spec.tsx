@@ -21,8 +21,17 @@ const household = vi.hoisted(() => ({
   createHousehold: vi.fn(),
 }));
 
+const invitations = vi.hoisted(() => ({
+  openInvitation: vi.fn(),
+  acceptInvitation: vi.fn(),
+}));
+
 vi.mock("@/config/supabase", () => ({ supabase: { auth } }));
 vi.mock("@/features/household/api/household", () => household);
+vi.mock("@/features/household/api/invitations", () => invitations);
+vi.mock("@/features/household/pages/Household", () => ({
+  default: () => <h1>Household page</h1>,
+}));
 vi.mock("@/features/recipes/api/recipes", () => ({
   getAllRecipes: async () => [],
 }));
@@ -312,6 +321,61 @@ describe("pages that need a household", () => {
     await press("Try again");
 
     expect(await heading("Planner page")).toBeTruthy();
+  });
+});
+
+describe("invite links", () => {
+  beforeEach(() => {
+    household.getHouseholdStatus.mockResolvedValue({
+      kind: "none",
+      canCreate: false,
+      displayName: "",
+    });
+    invitations.openInvitation.mockResolvedValue({
+      status: "open",
+      invitedBy: "Ana",
+      expiresAt: "2027-01-08T15:00:00Z",
+      displayName: "Sam",
+      inOtherHousehold: false,
+    });
+  });
+
+  it("returns someone who signs up to the invite", async () => {
+    open("/invite/abc", null);
+    await heading("Sign in");
+    expect(invitations.openInvitation).not.toHaveBeenCalled();
+
+    await userEvent.click(
+      screen.getByRole("link", { name: "Create an account" }),
+    );
+    await fill("Email", "sam@example.com");
+    await fill("Password", "correct horse");
+    await press("Create account");
+
+    expect(auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: { emailRedirectTo: `${ORIGIN}/sign-in?next=/invite/abc` },
+      }),
+    );
+  });
+
+  it("opens the invite after signing in, without needing a household", async () => {
+    open("/sign-in?next=/invite/abc", session);
+
+    expect(await heading("Join a household")).toBeTruthy();
+    expect(invitations.openInvitation).toHaveBeenCalledWith("abc");
+    expect(screen.queryByRole("link", { name: "Planner" })).toBeNull();
+  });
+
+  it("lets someone into the app once they accept", async () => {
+    invitations.acceptInvitation.mockResolvedValue(true);
+    open("/invite/abc", session);
+    await heading("Join a household");
+    household.getHouseholdStatus.mockResolvedValue({ kind: "member" });
+    await press("Accept");
+
+    expect(await heading("Household page")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Planner" })).toBeTruthy();
   });
 });
 
