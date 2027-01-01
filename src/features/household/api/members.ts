@@ -4,8 +4,8 @@ export type Member = {
   id: string;
   displayName: string;
   joinedAt: string;
-  /** For information only: every member has equal rights. */
-  isCreator: boolean;
+  /** The person who created the household. */
+  isOwner: boolean;
 };
 
 type MemberRow = {
@@ -28,7 +28,7 @@ export const getMembers = async (): Promise<Member[]> => {
     displayName: row.profiles?.display_name ?? "",
     joinedAt: row.joined_at,
     // create_household adds both in one transaction, so the times are identical
-    isCreator: row.joined_at === row.households?.created_at,
+    isOwner: row.joined_at === row.households?.created_at,
   }));
 };
 

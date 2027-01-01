@@ -32,7 +32,7 @@ Terms in this spec are defined in [CONTEXT.md](../../CONTEXT.md). The backend ch
 
 Marking a meal Cooked or Skipped must be ready by the end of week one. Past plans and lists are saved from day one, even though the page for browsing them comes later.
 
-**Out of scope:** pantry tracking, offline use, portion scaling, leftovers, sharing recipes between households, public sign-up, PDF or website import, image uploads, recommendations, email or push reminders, custom meal types, custom week starts, household time zones, removing another member, and an admin screen.
+**Out of scope:** pantry tracking, offline use, portion scaling, leftovers, sharing recipes between households, public sign-up, PDF or website import, image uploads, recommendations, email or push reminders, custom meal types, custom week starts, household time zones, and an admin screen.
 
 ## Requirements
 
@@ -45,13 +45,13 @@ Marking a meal Cooked or Skipped must be ready by the end of week one. Past plan
 
 ### Households and invitations
 
-- **H1** An account belongs to at most one household. All members have equal rights.
+- **H1** An account belongs to at most one household. The person who creates it is its owner. All members have equal rights, except that only the owner can remove someone else.
 - **H2** Any member can create an invite link to share, for example through WhatsApp. It works once and expires seven days after creation.
 - **H3** Opening a link while signed in ties it to that account but does not grant access. Someone who is signed out is asked to sign in first, then returned to the invite.
 - **H4** Membership starts only when the invited person accepts. They can decline, or come back and accept later within the seven days.
 - **H5** Members see each invite as awaiting, opened (with the person's name), accepted, declined, cancelled, or expired. They can cancel one that has not been accepted.
 - **H6** An invite tied to one account cannot be used by another. Someone in a different household must leave it before accepting. A member opening their own household's link does not use it up.
-- **H7** Members can remove only themselves. They lose access immediately, and everything they added stays.
+- **H7** Anyone can leave, and the owner can remove another member after a clear warning. Either way, that person loses access immediately and everything they added stays. Someone who was removed can be invited again. If the owner leaves, the member who joined earliest becomes the owner.
 - **H8** When the last member leaves, the household and its data are deleted after a clear warning.
 
 ### Recipes and ingredients

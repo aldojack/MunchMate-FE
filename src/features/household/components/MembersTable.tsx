@@ -1,37 +1,50 @@
+import CrownIcon from "./CrownIcon";
+
 import type { Member } from "../api/members";
 import { formatDate } from "../utils/formatDateTime";
 
 type MembersTableProps = { members: Member[]; userId?: string };
 
 const MembersTable = ({ members, userId }: MembersTableProps) => (
-  <table className="w-full border-collapse text-left">
-    <thead>
-      <tr className="border-b-2 border-accent">
-        <th scope="col" className="py-2 pr-3 font-medium">
-          Name
-        </th>
-        <th scope="col" className="py-2 font-medium">
-          Joined
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      {members.map((member) => (
-        <tr key={member.id} className="border-b border-accent/40 align-top">
-          <td className="break-words py-2 pr-3">
-            {member.displayName}
-            {member.id === userId && " (you)"}
-            {member.isCreator && (
-              <span className="block text-sm text-text/70">
-                Created the household
-              </span>
-            )}
-          </td>
-          <td className="py-2">{formatDate(member.joinedAt)}</td>
+  <div className="overflow-hidden rounded-lg border border-accent">
+    <table className="w-full text-left">
+      <thead className="bg-primary/10 text-sm">
+        <tr>
+          <th scope="col" className="px-4 py-2 font-medium">
+            Name
+          </th>
+          <th scope="col" className="px-4 py-2 font-medium">
+            Joined
+          </th>
         </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {members.map((member) => (
+          <tr key={member.id} className="border-t border-accent/40">
+            <td className="px-4 py-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="break-words font-medium [overflow-wrap:anywhere]">
+                  {member.displayName}
+                </span>
+                {member.id === userId && (
+                  <span className="text-sm text-text/70">(you)</span>
+                )}
+                {member.isOwner && (
+                  <span className="inline-flex items-center gap-1 text-sm">
+                    <CrownIcon />
+                    Owner
+                  </span>
+                )}
+              </div>
+            </td>
+            <td className="whitespace-nowrap px-4 py-3 text-sm text-text/70">
+              {formatDate(member.joinedAt)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 );
 
 export default MembersTable;

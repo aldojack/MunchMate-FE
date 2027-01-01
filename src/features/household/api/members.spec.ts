@@ -10,7 +10,7 @@ const answer = (result: unknown) =>
   order.mockReturnValue({ overrideTypes: async () => result });
 
 describe("getMembers", () => {
-  it("marks the member who created the household", async () => {
+  it("marks the person who created the household as its owner", async () => {
     const households = { created_at: "a" };
     answer({
       data: [
@@ -21,8 +21,8 @@ describe("getMembers", () => {
     });
 
     expect(await getMembers()).toEqual([
-      { id: "1", displayName: "Ana", joinedAt: "a", isCreator: true },
-      { id: "2", displayName: "Ben", joinedAt: "b", isCreator: false },
+      { id: "1", displayName: "Ana", joinedAt: "a", isOwner: true },
+      { id: "2", displayName: "Ben", joinedAt: "b", isOwner: false },
     ]);
   });
 

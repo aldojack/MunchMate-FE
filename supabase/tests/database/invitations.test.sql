@@ -140,7 +140,7 @@ select set_eq(
 );
 select is(pg_temp.status('main'), 'accepted', 'an accepted invite says so');
 select is(public.accept_invitation(pg_temp.token('main'), 'Cat'), 'member', 'accepting twice changes nothing');
-select lives_ok('select public.create_invitation()', 'a new member has equal rights and can invite');
+select lives_ok('select public.create_invitation()', 'a new member can invite too');
 
 select pg_temp.sign_in('00000000-0000-4000-8000-00000000000d');
 select is(public.open_invitation(pg_temp.token('main')) ->> 'status', 'used', 'a link works once');

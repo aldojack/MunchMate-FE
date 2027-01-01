@@ -19,11 +19,11 @@ vi.mock("@/hooks/useAuthContext", () => ({
 }));
 
 const LINK = "https://example.com/invite/abc";
-const member = (id: string, displayName: string, isCreator = false) => ({
+const member = (id: string, displayName: string, isOwner = false) => ({
   id,
   displayName,
   joinedAt: "2027-01-01T15:00:00Z",
-  isCreator,
+  isOwner,
 });
 const invite = (status: string, invitedName: string | null = null) => ({
   id: status,
@@ -54,11 +54,11 @@ describe("household page", () => {
   it("lists the members", async () => {
     render(<Household />);
 
-    const ana = within(await screen.findByRole("row", { name: /^Ana \(you\)/ }));
-    expect(ana.getByText("Created the household")).toBeTruthy();
+    const ana = within(await screen.findByRole("row", { name: /^Ana ?\(you\)/ }));
+    expect(ana.getByText("Owner")).toBeTruthy();
     expect(ana.getByText("1 January 2027")).toBeTruthy();
     const ben = within(screen.getByRole("row", { name: /^Ben/ }));
-    expect(ben.queryByText("Created the household")).toBeNull();
+    expect(ben.queryByText("Owner")).toBeNull();
   });
 
   it("offers another try when it cannot be loaded", async () => {
@@ -80,8 +80,8 @@ describe("changing your name", () => {
     await press("Save name");
 
     expect(api.saveDisplayName).toHaveBeenCalledWith("Anna");
-    expect(await screen.findByText("Anna (you)")).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toContain("saved");
+    expect(await screen.findByRole("row", { name: /^Anna ?\(you\)/ })).toBeTruthy();
+    expect(screen.getByText("Name saved")).toBeTruthy();
   });
 
   it("can only be saved after it has been edited", async () => {
@@ -98,7 +98,7 @@ describe("changing your name", () => {
 
     await userEvent.type(await nameField(), "b");
     await press("Save name");
-    await screen.findByRole("status");
+    await screen.findByText("Name saved");
     expect(save.disabled).toBe(true);
   });
 
@@ -109,10 +109,11 @@ describe("changing your name", () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       await user.type(await nameField(), "b");
       await user.click(screen.getByRole("button", { name: "Save name" }));
-      expect(await screen.findByRole("status")).toBeTruthy();
+      expect(await screen.findByText("Name saved")).toBeTruthy();
 
-      act(() => vi.advanceTimersByTime(4000));
-      expect(screen.queryByRole("status")).toBeNull();
+      act(() => vi.advanceTimersByTime(3000));
+      act(() => vi.advanceTimersByTime(1000)); // Fading out
+      expect(screen.queryByText("Name saved")).toBeNull();
     } finally {
       vi.useRealTimers();
     }

@@ -145,7 +145,7 @@ reset role;
 select is_empty(
   $$ select 1 from public.household_members m join public.households h on h.id = m.household_id
      where m.user_id::text like '00000000-0000-4000-8000-%' and m.joined_at <> h.created_at $$,
-  'the creator joins at the moment the household is created, which is how the app recognises them'
+  'the creator joins at the moment the household is created, which is how the app recognises the owner'
 );
 select throws_ok(
   $$ insert into public.household_members (user_id, household_id)
