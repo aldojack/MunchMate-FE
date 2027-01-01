@@ -16,7 +16,13 @@ const auth = vi.hoisted(() => ({
   signOut: vi.fn(),
 }));
 
+const household = vi.hoisted(() => ({
+  getHouseholdStatus: vi.fn(),
+  createHousehold: vi.fn(),
+}));
+
 vi.mock("@/config/supabase", () => ({ supabase: { auth } }));
+vi.mock("@/features/household/api/household", () => household);
 vi.mock("@/features/recipes/api/recipes", () => ({
   getAllRecipes: async () => [],
 }));
@@ -50,6 +56,7 @@ const heading = (name: string) => screen.findByRole("heading", { name });
 
 beforeEach(() => {
   vi.resetAllMocks();
+  household.getHouseholdStatus.mockResolvedValue({ kind: "member" });
   auth.onAuthStateChange.mockImplementation((callback) => {
     emit = (next) => act(() => callback("SIGNED_IN", next));
     return { data: { subscription: { unsubscribe: vi.fn() } } };
@@ -110,6 +117,7 @@ describe("pages that need sign-in", () => {
       return { error: null };
     });
     open("/planner", session);
+    await heading("Planner page");
     await press("Sign out");
 
     expect(await heading("Sign in")).toBeTruthy();
@@ -205,6 +213,105 @@ describe("sign up", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe(
       "sam@example.com",
     );
+  });
+});
+
+describe("pages that need a household", () => {
+  const approved = { kind: "none", canCreate: true, displayName: "" };
+
+  it("shows the private trial message to an address that is not approved", async () => {
+    household.getHouseholdStatus.mockResolvedValue({
+      kind: "none",
+      canCreate: false,
+      displayName: "",
+    });
+    open("/planner", session);
+
+    expect(await heading("Private trial")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "MunchMate is in a private trial. If you've been invited, open your invite link.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Planner page" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Create household" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Planner" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+  });
+
+  it("creates a household, then opens the page that was asked for", async () => {
+    household.getHouseholdStatus.mockResolvedValueOnce(approved);
+    household.createHousehold.mockResolvedValue("created");
+    open("/planner", session);
+    await heading("Create your household");
+    await fill("Your name", " Sam ");
+    await press("Create household");
+
+    expect(household.createHousehold).toHaveBeenCalledWith("Sam");
+    expect(await heading("Planner page")).toBeTruthy();
+  });
+
+  it("suggests the name that came from Google", async () => {
+    household.getHouseholdStatus.mockResolvedValue({
+      ...approved,
+      displayName: "Sam Smith",
+    });
+    open("/", session);
+    await heading("Create your household");
+
+    expect(screen.getByLabelText<HTMLInputElement>("Your name").value).toBe(
+      "Sam Smith",
+    );
+  });
+
+  it("does not accept a name made of spaces", async () => {
+    household.getHouseholdStatus.mockResolvedValue(approved);
+    open("/", session);
+    await heading("Create your household");
+    await fill("Your name", "   ");
+    await press("Create household");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Enter your name",
+    );
+    expect(household.createHousehold).not.toHaveBeenCalled();
+  });
+
+  it("keeps the name when saving fails", async () => {
+    household.getHouseholdStatus.mockResolvedValue(approved);
+    household.createHousehold.mockResolvedValue("failed");
+    open("/", session);
+    await heading("Create your household");
+    await fill("Your name", "Sam");
+    await press("Create household");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "not created",
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Your name").value).toBe(
+      "Sam",
+    );
+  });
+
+  it("catches up when the household was created in another tab", async () => {
+    household.getHouseholdStatus.mockResolvedValueOnce(approved);
+    household.createHousehold.mockResolvedValue("already-in-household");
+    open("/planner", session);
+    await heading("Create your household");
+    await fill("Your name", "Sam");
+    await press("Create household");
+
+    expect(await heading("Planner page")).toBeTruthy();
+  });
+
+  it("offers another try when the household cannot be loaded", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    household.getHouseholdStatus.mockRejectedValueOnce(new Error("offline"));
+    open("/planner", session);
+    await heading("Something went wrong");
+    await press("Try again");
+
+    expect(await heading("Planner page")).toBeTruthy();
   });
 });
 

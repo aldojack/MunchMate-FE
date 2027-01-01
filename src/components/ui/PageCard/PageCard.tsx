@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const AuthCard = ({
+const PageCard = ({
   title,
   children,
 }: {
@@ -13,4 +13,4 @@ const AuthCard = ({
   </main>
 );
 
-export default AuthCard;
+export default PageCard;

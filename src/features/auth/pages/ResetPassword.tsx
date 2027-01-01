@@ -2,13 +2,13 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import Button from "@/components/ui/Button/Button";
+import FormField from "@/components/ui/FormField/FormField";
+import Loading from "@/components/ui/Loading/Loading";
+import Message from "@/components/ui/Message/Message";
+import PageCard from "@/components/ui/PageCard/PageCard";
 import { supabase } from "@/config/supabase";
 import useAuthContext from "@/hooks/useAuthContext";
 
-import AuthCard from "../components/AuthCard";
-import AuthField from "../components/AuthField";
-import AuthLoading from "../components/AuthLoading";
-import AuthMessage from "../components/AuthMessage";
 import { getAuthErrorMessage, MIN_PASSWORD_LENGTH } from "../utils/authMessages";
 
 /** Opened from the reset email, whose link signs the person in. */
@@ -33,27 +33,27 @@ const ResetPassword = () => {
     navigate("/", { replace: true });
   };
 
-  if (isLoading) return <AuthLoading />;
+  if (isLoading) return <Loading />;
 
   if (!session) {
     return (
-      <AuthCard title="Choose a new password">
-        <AuthMessage tone="error">
+      <PageCard title="Choose a new password">
+        <Message tone="error">
           That link has expired or has already been used.
-        </AuthMessage>
+        </Message>
         <Link to="/forgot-password" className="text-primary underline">
           Send a new reset link
         </Link>
-      </AuthCard>
+      </PageCard>
     );
   }
 
   return (
-    <AuthCard title="Choose a new password">
+    <PageCard title="Choose a new password">
       <p className="text-text">For {session.user.email}</p>
-      {error && <AuthMessage tone="error">{error}</AuthMessage>}
+      {error && <Message tone="error">{error}</Message>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <AuthField
+        <FormField
           id="password"
           label="New password"
           type="password"
@@ -69,7 +69,7 @@ const ResetPassword = () => {
           disabled={isSubmitting}
         />
       </form>
-    </AuthCard>
+    </PageCard>
   );
 };
 

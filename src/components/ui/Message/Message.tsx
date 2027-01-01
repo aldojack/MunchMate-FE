@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-type AuthMessageProps = {
+type MessageProps = {
   tone?: "error" | "info";
   children: ReactNode;
 };
 
-const AuthMessage = ({ tone = "info", children }: AuthMessageProps) => (
+const Message = ({ tone = "info", children }: MessageProps) => (
   <div
     role={tone === "error" ? "alert" : "status"}
     className={`rounded-lg border p-3 text-text ${
@@ -18,4 +18,4 @@ const AuthMessage = ({ tone = "info", children }: AuthMessageProps) => (
   </div>
 );
 
-export default AuthMessage;
+export default Message;

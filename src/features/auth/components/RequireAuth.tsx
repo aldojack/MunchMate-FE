@@ -1,9 +1,8 @@
 import { Fragment } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 
+import Loading from "@/components/ui/Loading/Loading";
 import useAuthContext from "@/hooks/useAuthContext";
-
-import AuthLoading from "./AuthLoading";
 
 import { withNextPath } from "../utils/nextPath";
 
@@ -11,7 +10,7 @@ const RequireAuth = () => {
   const { session, isLoading } = useAuthContext();
   const { pathname, search, hash } = useLocation();
 
-  if (isLoading) return <AuthLoading />;
+  if (isLoading) return <Loading />;
   if (!session) {
     return (
       <Navigate to={withNextPath("/sign-in", pathname + search + hash)} replace />

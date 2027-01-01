@@ -1,8 +1,7 @@
 import { useState } from "react";
 
+import Message from "@/components/ui/Message/Message";
 import { supabase } from "@/config/supabase";
-
-import AuthMessage from "./AuthMessage";
 
 import { getAuthErrorMessage } from "../utils/authMessages";
 import { withNextPath } from "../utils/nextPath";
@@ -32,7 +31,7 @@ const GoogleButton = ({ next }: { next: string }) => {
       >
         Continue with Google
       </button>
-      {error && <AuthMessage tone="error">{error}</AuthMessage>}
+      {error && <Message tone="error">{error}</Message>}
       <p className="text-center text-sm text-text/70">or use your email</p>
     </>
   );

@@ -38,7 +38,7 @@ npm run dev
 
 4. Open the app in your browser at the address shown by Vite.
 
-   Every page needs an account. Sign up with any made-up address, then open the confirmation email in the test inbox at <http://127.0.0.1:54324>.
+   Every page needs an account in a household. Sign up as `owner@example.com`, the only address approved to [create one](#approve-someone-to-create-a-household) locally, then open the confirmation email in the test inbox at <http://127.0.0.1:54324>.
 
 5. Check that everything works:
 
@@ -85,6 +85,20 @@ npx supabase db push --remote
 ```
 
 This needs a one-off `npx supabase login` and `npx supabase link` in the folder you run it from. Add `--dry-run` to see what would be applied first.
+
+## Approve someone to create a household
+
+Anyone can sign in, but only approved addresses can create a household. Everyone else sees the private trial message. The list cannot be read or changed from the app.
+
+To approve someone, open **SQL Editor** in the Supabase dashboard (or local Studio) and run this with their address in lower case:
+
+```sql
+insert into public.approved_creators (email) values ('name@example.com');
+```
+
+It must be the address they sign in with, including for Google. They then refresh the app. Removing an address later does not affect a household that already exists.
+
+A new local database, or one rebuilt with `npm run db:reset`, already approves `owner@example.com` from `supabase/seed.sql`.
 
 ## Sign-in
 

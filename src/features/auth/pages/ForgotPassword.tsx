@@ -2,11 +2,11 @@ import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 
 import Button from "@/components/ui/Button/Button";
+import FormField from "@/components/ui/FormField/FormField";
+import Message from "@/components/ui/Message/Message";
+import PageCard from "@/components/ui/PageCard/PageCard";
 import { supabase } from "@/config/supabase";
 
-import AuthCard from "../components/AuthCard";
-import AuthField from "../components/AuthField";
-import AuthMessage from "../components/AuthMessage";
 import { getAuthErrorMessage } from "../utils/authMessages";
 
 const ForgotPassword = () => {
@@ -30,16 +30,16 @@ const ForgotPassword = () => {
   };
 
   return (
-    <AuthCard title="Reset your password">
-      {error && <AuthMessage tone="error">{error}</AuthMessage>}
+    <PageCard title="Reset your password">
+      {error && <Message tone="error">{error}</Message>}
       {isSent && (
-        <AuthMessage>
+        <Message>
           If {email} has an account, a link to choose a new password is on its
           way. Check your spam folder if it does not arrive.
-        </AuthMessage>
+        </Message>
       )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <AuthField
+        <FormField
           id="email"
           label="Email"
           type="email"
@@ -59,7 +59,7 @@ const ForgotPassword = () => {
       <Link to="/sign-in" className="text-primary underline">
         Back to sign in
       </Link>
-    </AuthCard>
+    </PageCard>
   );
 };
 
