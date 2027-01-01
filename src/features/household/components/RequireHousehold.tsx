@@ -10,6 +10,7 @@ import useAuthContext from "@/hooks/useAuthContext";
 import CreateHouseholdForm from "./CreateHouseholdForm";
 
 import { getHouseholdStatus, type HouseholdStatus } from "../api/household";
+import RecheckHouseholdContext from "../context/RecheckHouseholdContext";
 
 type State = HouseholdStatus | { kind: "loading" } | { kind: "error" };
 
@@ -41,7 +42,13 @@ const RequireHousehold = ({ header }: { header: ReactNode }) => {
     void load();
   }, [load]);
 
-  if (state.kind === "member") return <Outlet />;
+  if (state.kind === "member") {
+    return (
+      <RecheckHouseholdContext.Provider value={load}>
+        <Outlet />
+      </RecheckHouseholdContext.Provider>
+    );
+  }
   if (state.kind === "loading") return <Loading />;
 
   return (

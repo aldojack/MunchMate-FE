@@ -109,7 +109,7 @@ _Avoid_: Treating recipe attribution as shared content metadata without another 
 - During the private trial anyone can sign in, but only email addresses approved by the app owner can create a **Household**; accepting an invitation needs no approval. An account without a household sees no recipes or ingredients.
 - Any member can cancel a pending **Household invitation**, and the invited person can decline it; both end the link. Opening a link does not extend its seven days.
 - An account that already belongs to a **Household** must leave it before accepting an invitation to another.
-- The person who creates a **Household** is its **Household owner**. Any member can leave, but only the owner can remove someone else. If the owner leaves, the member who joined earliest becomes the owner. A departing member's contributions stay with the **Household**; when the last member leaves, the household and all its data are deleted after a clear warning.
+- The person who creates a **Household** is its **Household owner**. Any member can leave, but only the owner can remove someone else. If the owner leaves, the member who joined earliest becomes the owner. A departing member's contributions stay with the **Household**, but open invitations they sent or opened are cancelled; when the last member leaves, the household and all its data are deleted after a clear warning.
 - The **Planner** feature stores selected meal IDs by day and meal type for the current and immediately upcoming **Planning week**.
 - Past **Planning weeks** remain available as history; a planned meal is not recorded as eaten unless a future explicit action says so.
 - Each planned meal occurrence can be marked **Cooked** or **Skipped** for **Meal history**.

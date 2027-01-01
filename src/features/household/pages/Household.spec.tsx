@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Household from "./Household";
+
+import RecheckHouseholdContext from "../context/RecheckHouseholdContext";
 
 const api = vi.hoisted(() => ({
   getSentInvitations: vi.fn(),
@@ -10,6 +19,8 @@ const api = vi.hoisted(() => ({
   cancelInvitation: vi.fn(),
   getMembers: vi.fn(),
   saveDisplayName: vi.fn(),
+  leaveHousehold: vi.fn(),
+  removeMember: vi.fn(),
 }));
 
 vi.mock("../api/invitations", () => api);
@@ -237,5 +248,136 @@ describe("invites", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       "not created",
     );
+  });
+});
+
+describe("removing a member", () => {
+  it("is only offered to the owner, and not for themselves", async () => {
+    render(<Household />);
+    await screen.findByRole("button", { name: "Remove Ben" });
+    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
+    cleanup();
+
+    api.getMembers.mockResolvedValue([
+      member("1", "Ana"),
+      member("2", "Ben", true),
+    ]);
+    render(<Household />);
+    await screen.findByText("Ben");
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("warns first, and does nothing when cancelled", async () => {
+    render(<Household />);
+    await press("Remove Ben");
+    expect(
+      await screen.findByRole("dialog", { name: "Remove Ben?" }),
+    ).toBeTruthy();
+    await press("Cancel");
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.removeMember).not.toHaveBeenCalled();
+  });
+
+  it("removes them and updates the list", async () => {
+    render(<Household />);
+    await press("Remove Ben");
+    api.getMembers.mockResolvedValue([member("1", "Ana", true)]);
+    await press("Remove");
+
+    expect(api.removeMember).toHaveBeenCalledWith("2");
+    await waitFor(() => expect(screen.queryByText("Ben")).toBeNull());
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps the warning open when it fails", async () => {
+    api.removeMember.mockRejectedValue(new Error("offline"));
+    render(<Household />);
+    await press("Remove Ben");
+    await press("Remove");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Ben was not removed",
+    );
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("leaving", () => {
+  const recheck = vi.fn();
+  const open = () =>
+    render(
+      <RecheckHouseholdContext.Provider value={recheck}>
+        <Household />
+      </RecheckHouseholdContext.Provider>,
+    );
+
+  it("says who becomes the owner, then leaves", async () => {
+    api.leaveHousehold.mockResolvedValue(true);
+    open();
+    await press("Leave household");
+    expect(await screen.findByText("Ben will become the owner.")).toBeTruthy();
+    expect(recheck).not.toHaveBeenCalled();
+    await press("Leave");
+
+    expect(api.leaveHousehold).toHaveBeenCalledWith({ deleteIfLast: false });
+    expect(recheck).toHaveBeenCalledOnce();
+  });
+
+  it("does not mention the owner to other members", async () => {
+    api.getMembers.mockResolvedValue([
+      member("2", "Ben", true),
+      member("1", "Ana"),
+    ]);
+    open();
+    await press("Leave household");
+
+    await screen.findByRole("dialog", { name: "Leave this household?" });
+    expect(screen.queryByText(/become the owner/)).toBeNull();
+  });
+
+  it("warns the last member that everything is deleted", async () => {
+    api.getMembers.mockResolvedValue([member("1", "Ana", true)]);
+    api.leaveHousehold.mockResolvedValue(true);
+    open();
+    await press("Leave household");
+    expect(await screen.findByText(/all its data will be deleted/)).toBeTruthy();
+    expect(api.leaveHousehold).not.toHaveBeenCalled();
+    await press("Leave and delete");
+
+    expect(api.leaveHousehold).toHaveBeenCalledWith({ deleteIfLast: true });
+    expect(recheck).toHaveBeenCalledOnce();
+  });
+
+  it("warns again when everyone else left in the meantime", async () => {
+    api.leaveHousehold.mockResolvedValueOnce(false).mockResolvedValue(true);
+    open();
+    await press("Leave household");
+    await press("Leave");
+    expect(await screen.findByText(/all its data will be deleted/)).toBeTruthy();
+    expect(recheck).not.toHaveBeenCalled();
+    await press("Leave and delete");
+
+    expect(api.leaveHousehold).toHaveBeenLastCalledWith({ deleteIfLast: true });
+    expect(recheck).toHaveBeenCalledOnce();
+  });
+
+  it("stays when leaving fails", async () => {
+    api.leaveHousehold.mockRejectedValue(new Error("offline"));
+    open();
+    await press("Leave household");
+    await press("Leave");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "You have not left",
+    );
+    expect(recheck).not.toHaveBeenCalled();
+  });
+
+  it("notices when they have been removed by someone else", async () => {
+    api.getMembers.mockResolvedValue([]);
+    open();
+
+    await waitFor(() => expect(recheck).toHaveBeenCalledOnce());
   });
 });

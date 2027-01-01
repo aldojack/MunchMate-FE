@@ -156,8 +156,11 @@ const AcceptInvite = () => {
         <>
           <Message>
             You already belong to another household. You must leave it before you
-            can accept this invite.
+            can accept this invite. Then open this link again.
           </Message>
+          <Link to="/household" className="text-primary underline">
+            Go to your household
+          </Link>
           {declineButton}
         </>
       ) : (
